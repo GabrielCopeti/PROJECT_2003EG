@@ -1,0 +1,1365 @@
+/* =====================================================================
+   TEMPLO DE DOIS ANOS — GABRIEL & ELOÍSA (20.03)
+   Design System, Templo Clássico, HUD, Livro 3D e Lightbox
+   ===================================================================== */
+
+:root {
+  --bg-night: #060914;
+  --bg-deep: #0b1024;
+  --gold: #e7c278;
+  --gold-soft: #f5dfb0;
+  --gold-dim: rgba(231, 194, 120, 0.36);
+  --rose: #f472b6;
+  --crimson: #e11d48;
+  --crimson-deep: #9f1239;
+  --marble: #cbd5e1;
+  --parchment: #f6efe2;
+  --parchment-warm: #efe4d0;
+  --parchment-edge: #dfc9a3;
+  --ink: #2b2118;
+  --ink-soft: #5c4938;
+  --leather: #3a2315;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #111936 0%, #060914 70%, #03050b 100%);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== CANVAS 3D ===== */
+canvas#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  z-index: 1;
+  touch-action: none;
+}
+
+canvas#scene:active {
+  cursor: grabbing;
+}
+
+canvas#scene.hover-interactive {
+  cursor: pointer;
+}
+
+/* ===== 1. TELA DE LOGIN (TEMPLO CLÁSSICO) ===== */
+#login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(16, 24, 52, 0.72), rgba(4, 6, 14, 0.90)),
+    url("../assets/og-cover.jpg") center / cover no-repeat;
+  background-blend-mode: normal, luminosity;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+
+#login-screen::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(10, 15, 34, 0.55) 0%, rgba(3, 5, 11, 0.88) 85%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#login-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.temple-facade {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 492px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.85));
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+}
+
+/* Animação de portões abrindo ao desbloquear */
+#login-screen.unlocking .temple-pediment,
+#login-screen.unlocking .temple-architrave {
+  transform: translateY(-28px);
+  opacity: 0;
+  transition: transform 0.7s ease, opacity 0.65s ease;
+}
+
+#login-screen.unlocking .temple-col-left {
+  transform: translateX(-56px);
+  opacity: 0;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+#login-screen.unlocking .temple-col-right {
+  transform: translateX(56px);
+  opacity: 0;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+#login-screen.unlocking .temple-sanctuary {
+  transform: scale(1.06);
+  opacity: 0;
+  transition: transform 0.65s ease, opacity 0.55s ease;
+}
+
+#login-screen.unlocking .temple-stylobate {
+  transform: translateY(24px);
+  opacity: 0;
+  transition: transform 0.7s ease, opacity 0.65s ease;
+}
+
+/* Tremida suave em senha incorreta */
+@keyframes templeShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(4px); }
+}
+
+.temple-facade.shake {
+  animation: templeShake 0.42s ease;
+}
+
+.temple-pediment {
+  width: 100%;
+  line-height: 0;
+}
+
+.temple-pediment svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.temple-architrave {
+  width: 96%;
+  height: 15px;
+  background: linear-gradient(180deg, #e7c278 0%, #c89d54 32%, #94a3b8 34%, #cbd5e1 62%, #64748b 100%);
+  border-left: 2px solid #cbd5e1;
+  border-right: 2px solid #cbd5e1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.temple-body {
+  width: 92%;
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
+  background: linear-gradient(180deg, #0b1024 0%, #060914 100%);
+  border-left: 1px solid rgba(148, 163, 184, 0.24);
+  border-right: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.temple-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.col-capital {
+  width: 34px;
+  height: 16px;
+  background: linear-gradient(180deg, #f5dfb0 0%, #e7c278 55%, #b88a3f 100%);
+  border-radius: 2px 2px 6px 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.col-shaft {
+  flex: 1;
+  width: 22px;
+  background: repeating-linear-gradient(
+    90deg,
+    #475569 0px,
+    #94a3b8 3px,
+    #cbd5e1 5px,
+    #64748b 8px
+  );
+  box-shadow: inset 0 0 8px rgba(15, 23, 42, 0.55);
+}
+
+.col-base {
+  width: 32px;
+  height: 12px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 60%, #475569 100%);
+  border-radius: 3px 3px 1px 1px;
+}
+
+.temple-sanctuary {
+  padding: 22px 22px 18px;
+  background: radial-gradient(circle at 50% 24%, rgba(16, 24, 52, 0.96), rgba(5, 8, 18, 0.99));
+  box-shadow: inset 0 0 36px rgba(231, 194, 120, 0.08);
+}
+
+.login-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 700;
+  color: #fff6e5;
+  line-height: 1.08;
+  text-align: center;
+  letter-spacing: 0.4px;
+  text-shadow: 0 0 22px rgba(231, 194, 120, 0.36), 0 2px 10px rgba(0, 0, 0, 0.65);
+  margin-bottom: 4px;
+}
+
+.greek-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 12px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 3px;
+  opacity: 0.88;
+}
+
+.greek-divider::before,
+.greek-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(231, 194, 120, 0.55), transparent);
+}
+
+.login-sub {
+  font-size: 12px;
+  color: #b4c0d9;
+  line-height: 1.58;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.field {
+  margin-bottom: 13px;
+}
+
+.field label {
+  display: block;
+  font-size: 10.5px;
+  color: var(--gold-soft);
+  margin-bottom: 5px;
+  letter-spacing: 1.4px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.field input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(231, 194, 120, 0.25);
+  background: rgba(4, 7, 16, 0.88);
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-wrap input {
+  padding-right: 42px;
+}
+
+.field input[readonly] {
+  color: #dbe4f3;
+  cursor: default;
+}
+
+.field input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(231, 194, 120, 0.16);
+}
+
+.toggle-pass-btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.toggle-pass-btn:hover {
+  color: var(--gold-soft);
+  background: rgba(231, 194, 120, 0.1);
+}
+
+.login-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px 16px;
+  border: 1px solid rgba(231, 194, 120, 0.62);
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #e11d48 0%, #9f1239 58%, #5f0a22 100%);
+  color: #fff6e5;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(159, 18, 57, 0.44), inset 0 1px 0 rgba(255, 232, 180, 0.38);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.login-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(225, 29, 72, 0.50), 0 0 18px rgba(231, 194, 120, 0.32);
+  filter: brightness(1.06);
+}
+
+.login-btn:active {
+  transform: translateY(0);
+}
+
+#login-feedback {
+  min-height: 20px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #fda4af;
+  text-align: center;
+  line-height: 1.45;
+}
+
+#login-feedback.hint {
+  color: var(--gold-soft);
+}
+
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.login-links button {
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.login-links button:hover {
+  color: var(--gold-soft);
+}
+
+.temple-stylobate {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.step-1 {
+  width: 96%;
+  height: 10px;
+  background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+  border-radius: 2px 2px 0 0;
+}
+
+.step-2 {
+  width: 100%;
+  height: 11px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+  border-radius: 2px 2px 0 0;
+}
+
+.step-3 {
+  width: 104%;
+  height: 12px;
+  background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+  border-radius: 2px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+}
+
+/* ===== 2. HUD DA CENA 3D ===== */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+#hud.visible {
+  opacity: 1;
+}
+
+.hud-top {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hud-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(19px, 3vw, 24px);
+  font-weight: 600;
+  color: var(--gold-soft);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
+  letter-spacing: 0.6px;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 7px;
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  background: rgba(9, 14, 30, 0.78);
+  border: 1px solid rgba(231, 194, 120, 0.36);
+  color: var(--gold-soft);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.pill-btn:hover {
+  background: rgba(231, 194, 120, 0.18);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.pill-btn-accent {
+  background: rgba(159, 18, 57, 0.72);
+  border-color: rgba(244, 114, 182, 0.55);
+  color: #fff6e5;
+}
+
+.pill-btn-accent:hover {
+  background: rgba(225, 29, 72, 0.85);
+  border-color: var(--gold);
+}
+
+/* Toast secreto das colunas */
+#easter-toast {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(10, 16, 36, 0.90);
+  border: 1px solid rgba(231, 194, 120, 0.55);
+  color: var(--gold-soft);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#easter-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hud-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint-chip {
+  font-size: 11px;
+  color: #e2e8f0;
+  background: rgba(9, 14, 30, 0.72);
+  border: 1px solid rgba(244, 114, 182, 0.32);
+  padding: 6px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.35px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  text-align: center;
+}
+
+.code-bar {
+  width: 100%;
+  max-width: 720px;
+  background: rgba(4, 7, 16, 0.84);
+  border: 1px solid rgba(231, 194, 120, 0.24);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 11px;
+  color: #93c5fd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.code-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-text span.fn {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.act-progress {
+  width: 108px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.act-progress > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--rose));
+  transition: width 0.12s linear;
+}
+
+/* ===== 3. LIVRO / CÓDICE INTERATIVO (3D FLIP + PERGAMINHO) ===== */
+#book-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background: rgba(4, 6, 15, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  perspective: 1800px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+}
+
+#book-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.book-wrapper {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: scale(0.76) rotateX(22deg) translateY(48px);
+  opacity: 0;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+}
+
+#book-modal.open .book-wrapper {
+  transform: scale(1) rotateX(0deg) translateY(0);
+  opacity: 1;
+}
+
+.book-shell {
+  position: relative;
+  width: 100%;
+  height: min(565px, 76vh);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(255, 250, 240, 0.65), transparent 60%),
+    radial-gradient(ellipse at 75% 80%, rgba(212, 190, 152, 0.35), transparent 60%),
+    linear-gradient(90deg, #e7d5b7 0%, #f7f0e3 48%, #cdb58d 50%, #f7f0e3 52%, #e7d5b7 100%);
+  border-radius: 14px;
+  border: 6px solid var(--leather);
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.82),
+    0 0 42px rgba(231, 194, 120, 0.16),
+    inset 0 0 0 1px rgba(231, 194, 120, 0.35),
+    0 0 0 1px rgba(231, 194, 120, 0.48);
+  overflow: hidden;
+  perspective: 2200px;
+}
+
+/* Sombra da lombada central */
+.book-shell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 30px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(60, 38, 24, 0), rgba(60, 38, 24, 0.30) 50%, rgba(60, 38, 24, 0));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.book-page {
+  position: relative;
+  padding: 22px 26px 36px;
+  color: var(--ink);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: opacity 0.22s ease;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 98, 57, 0.45) transparent;
+}
+
+.book-page::-webkit-scrollbar {
+  width: 6px;
+}
+
+.book-page::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.book-page::-webkit-scrollbar-thumb {
+  background: rgba(140, 98, 57, 0.35);
+  border-radius: 99px;
+}
+
+.book-page.fading {
+  opacity: 0.35;
+}
+
+/* Folha 3D que vira fisicamente sobre o livro */
+.flip-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  left: 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(90deg, #e5d2b3 0%, #f6efe2 16%, #f8f2e7 88%, #e2cea8 100%);
+  box-shadow: inset 10px 0 24px rgba(58, 35, 21, 0.16), 0 0 26px rgba(0, 0, 0, 0.24);
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(270deg, #e5d2b3 0%, #f6efe2 16%, #f8f2e7 88%, #e2cea8 100%);
+  box-shadow: inset -10px 0 24px rgba(58, 35, 21, 0.16), 0 0 26px rgba(0, 0, 0, 0.24);
+}
+
+@keyframes flipNext {
+  0% {
+    opacity: 1;
+    transform: rotateY(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: rotateY(-90deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes flipPrev {
+  0% {
+    opacity: 1;
+    transform: rotateY(-180deg);
+  }
+  50% {
+    opacity: 1;
+    transform: rotateY(-90deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: rotateY(0deg);
+  }
+}
+
+.flip-sheet.anim-next {
+  animation: flipNext 0.44s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+.flip-sheet.anim-prev {
+  animation: flipPrev 0.44s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+/* Cantos dobrados (Dog-eared corners) */
+.corner-fold {
+  position: absolute;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.corner-fold:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.corner-fold-right {
+  right: 0;
+  background: linear-gradient(315deg, #2b1d12 0%, #bfa67e 44%, #f6efe2 49%, #e0cca8 55%, transparent 56%);
+  box-shadow: -3px -3px 8px rgba(43, 33, 24, 0.24);
+  border-top-left-radius: 5px;
+}
+
+.corner-fold-right:hover:not(:disabled) {
+  transform: scale(1.14);
+  transform-origin: bottom right;
+}
+
+.corner-fold-left {
+  left: 0;
+  background: linear-gradient(45deg, #2b1d12 0%, #bfa67e 44%, #f6efe2 49%, #e0cca8 55%, transparent 56%);
+  box-shadow: 3px -3px 8px rgba(43, 33, 24, 0.24);
+  border-top-right-radius: 5px;
+}
+
+.corner-fold-left:hover:not(:disabled) {
+  transform: scale(1.14);
+  transform-origin: bottom left;
+}
+
+/* Tipografia interna do livro */
+.page-kicker {
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #8c6239;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 27px;
+  font-weight: 700;
+  color: #2b1d12;
+  line-height: 1.12;
+  margin-bottom: 10px;
+}
+
+.page-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  line-height: 1.52;
+  color: #3f2f21;
+  user-select: text;
+}
+
+.page-ornament {
+  margin: 16px 0 6px;
+  color: #a67c52;
+  font-size: 12px;
+  letter-spacing: 5px;
+  opacity: 0.72;
+}
+
+.page-number {
+  font-size: 10.5px;
+  color: #8c6239;
+  margin-top: 10px;
+  letter-spacing: 1px;
+}
+
+.book-page-left .page-number {
+  padding-left: 34px;
+}
+
+.book-page-right .page-number {
+  padding-right: 34px;
+}
+
+/* Moldura Polaroid + zoom */
+.photo-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 310px;
+  background: #f5ecdc;
+  border: 1px solid #cbb38b;
+  padding: 9px 9px 24px;
+  box-shadow: 0 12px 26px rgba(43, 33, 24, 0.18);
+  border-radius: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 9px;
+}
+
+.photo-frame.has-photo {
+  cursor: zoom-in;
+}
+
+.photo-frame.has-photo::after {
+  content: "⤢ Ampliar";
+  position: absolute;
+  right: 14px;
+  bottom: 4px;
+  font-size: 9.5px;
+  color: #8c6239;
+  letter-spacing: 0.5px;
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+
+.photo-frame.has-photo:hover::after {
+  opacity: 1;
+}
+
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.photo-frame.has-photo:hover img {
+  transform: scale(1.03);
+}
+
+.photo-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  color: #fff6e5;
+  background:
+    linear-gradient(180deg, rgba(11, 16, 36, 0.62), rgba(24, 16, 20, 0.84)),
+    url("../assets/og-cover.jpg") center / cover no-repeat;
+  border: 1px solid rgba(231, 194, 120, 0.35);
+}
+
+.photo-fallback-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold-soft);
+  margin-bottom: 6px;
+}
+
+.photo-fallback-hint {
+  font-size: 11px;
+  color: rgba(245, 223, 176, 0.82);
+  line-height: 1.5;
+}
+
+.photo-caption {
+  font-size: 14px;
+  color: #6b5139;
+  text-align: center;
+  font-style: italic;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+/* ===== FOLHA 6: GRÉCIA & CRONOS ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.stat-box {
+  background: rgba(140, 98, 57, 0.09);
+  border: 1px solid rgba(140, 98, 57, 0.25);
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.stat-box strong {
+  display: block;
+  font-size: 15.5px;
+  color: #6d2838;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-box span {
+  font-size: 9.5px;
+  color: #6b5139;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 9px;
+}
+
+.tab-btn {
+  background: rgba(140, 98, 57, 0.1);
+  border: 1px solid rgba(140, 98, 57, 0.35);
+  color: #4a3525;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+  background: #6d2838;
+  border-color: #6d2838;
+  color: #fff7eb;
+}
+
+.info-card {
+  background: rgba(255, 250, 240, 0.82);
+  border: 1px solid rgba(140, 98, 57, 0.28);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16.5px;
+  line-height: 1.45;
+  color: #3a2a1e;
+  margin-bottom: 10px;
+  transition: opacity 0.2s ease;
+}
+
+.cronos-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #181314;
+  color: var(--gold-soft);
+  border: 1px solid rgba(231, 194, 120, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.cronos-box svg {
+  width: 70px;
+  height: 70px;
+  flex-shrink: 0;
+}
+
+.cronos-readout {
+  font-size: 11px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.cronos-readout strong {
+  color: #fff;
+  font-size: 12px;
+}
+
+.cronos-sub {
+  display: block;
+  margin-top: 2px;
+  color: #fda4af;
+  font-size: 10.5px;
+}
+
+.quote-card {
+  border-left: 3px solid var(--crimson-deep);
+  padding: 8px 12px;
+  background: rgba(159, 18, 57, 0.06);
+  border-radius: 0 8px 8px 0;
+  margin: 8px 0;
+}
+
+.quote-greek {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-style: italic;
+  color: #6d2838;
+  margin-bottom: 3px;
+}
+
+.quote-pt {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  color: #2b1d12;
+  line-height: 1.35;
+}
+
+/* ===== FOLHA 7: ENIGMA / CAÇA AO TESOURO ===== */
+.enigma-seal {
+  background: linear-gradient(145deg, #271519, #15101b);
+  border: 1px solid rgba(231, 194, 120, 0.65);
+  color: var(--gold-soft);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: inset 0 0 24px rgba(231, 194, 120, 0.12);
+}
+
+.enigma-seal p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  line-height: 1.5;
+  color: #fff7e6;
+  margin: 10px 0 16px;
+  user-select: text;
+}
+
+.action-btn {
+  background: linear-gradient(135deg, #9f1239, #c87a1a);
+  color: #fff;
+  border: 1px solid rgba(245, 223, 176, 0.32);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+/* ===== CONTROLES DO LIVRO ===== */
+.book-controls {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.book-center-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.book-indicator {
+  font-size: 11.5px;
+  color: var(--gold-soft);
+  letter-spacing: 0.6px;
+}
+
+.book-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.book-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(231, 194, 120, 0.55);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.book-dot.active {
+  background: var(--gold);
+  transform: scale(1.25);
+}
+
+.book-right-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.book-nav-btn {
+  background: rgba(15, 22, 44, 0.88);
+  border: 1px solid rgba(231, 194, 120, 0.45);
+  color: var(--gold-soft);
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.book-nav-btn:hover:not(:disabled) {
+  background: rgba(231, 194, 120, 0.2);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.book-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.book-nav-close {
+  border-color: rgba(244, 114, 182, 0.45);
+}
+
+/* ===== 4. LIGHTBOX / ZOOM DE FOTO ===== */
+#photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 5, 12, 0.94);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+#photo-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(231, 194, 120, 0.5);
+  background: rgba(11, 16, 36, 0.85);
+  color: var(--gold-soft);
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.lightbox-close:hover {
+  transform: scale(1.08);
+  background: rgba(231, 194, 120, 0.2);
+}
+
+.lightbox-figure {
+  max-width: min(900px, 94vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.lightbox-figure img {
+  max-width: 100%;
+  max-height: 76vh;
+  border-radius: 8px;
+  border: 2px solid rgba(231, 194, 120, 0.48);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+  object-fit: contain;
+}
+
+.lightbox-figure figcaption {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--gold-soft);
+  text-align: center;
+}
+
+/* ===== RESPONSIVIDADE (TABLET E CELULAR) ===== */
+@media (max-width: 760px) {
+  .book-shell {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: 72vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #f6efe2 0%, #f4ead8 100%);
+  }
+
+  .book-shell::before,
+  .flip-sheet,
+  .corner-fold {
+    display: none;
+  }
+
+  .book-page {
+    padding: 18px 20px 16px;
+    overflow: visible;
+  }
+
+  .book-page-left {
+    border-bottom: 1px dashed rgba(140, 98, 57, 0.35);
+    padding-bottom: 14px;
+  }
+
+  .book-page-left .page-number,
+  .book-page-right .page-number {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .page-title {
+    font-size: 23px;
+  }
+
+  .page-body {
+    font-size: 17px;
+  }
+
+  .book-controls {
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .temple-body {
+    grid-template-columns: 22px 1fr 22px;
+  }
+
+  .col-capital,
+  .col-base {
+    width: 24px;
+  }
+
+  .col-shaft {
+    width: 15px;
+  }
+
+  .temple-sanctuary {
+    padding: 16px 14px 14px;
+  }
+
+  .hud-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hud-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .pill-btn {
+    padding: 6px 10px;
+    font-size: 10.5px;
+  }
+
+  .hint-chip {
+    font-size: 10px;
+    padding: 5px 11px;
+  }
+
+  .code-bar {
+    font-size: 10px;
+    padding: 7px 10px;
+  }
+
+  .act-progress {
+    width: 68px;
+  }
+
+  .book-nav-btn {
+    padding: 8px 12px;
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .temple-facade.shake,
+  .flip-sheet.anim-next,
+  .flip-sheet.anim-prev {
+    animation: none;
+  }
+}
