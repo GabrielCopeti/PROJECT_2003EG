@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2 Anos — Gabriel &amp; Eloísa (20.03)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #060914;
+      --bg-deep: #0b1024;
+      --gold: #e7c278;
+      --gold-soft: #f5dfb0;
+      --rose: #f472b6;
+      --crimson: #e11d48;
+      --marble: #cbd5e1;
+      --parchment: #f6efe2;
+      --parchment-edge: #e4d5bc;
+      --ink: #2b2118;
+      --ink-soft: #5c4938;
+    }
+
+    /* ===== LOGIN OVERLAY (TEMPLO CLÁSSICO) ===== */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 40%, rgba(16, 24, 52, 0.78), rgba(4, 6, 14, 0.92));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.85s ease, transform 0.85s ease, visibility 0.85s;
+    }
+    #login-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+      visibility: hidden;
+    }
+
+    .temple-facade {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.85));
+    }
+
+    .temple-pediment {
+      width: 100%;
+      line-height: 0;
+    }
+    .temple-pediment svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .temple-architrave {
+      width: 96%;
+      height: 16px;
+      background: linear-gradient(180deg, #e7c278 0%, #c89d54 32%, #94a3b8 34%, #cbd5e1 62%, #64748b 100%);
+      border-left: 2px solid #cbd5e1;
+      border-right: 2px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .temple-body {
+      width: 92%;
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
+      background: linear-gradient(180deg, #0b1024 0%, #060914 100%);
+      border-left: 1px solid rgba(148, 163, 184, 0.25);
+      border-right: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .temple-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .col-capital {
+      width: 34px;
+      height: 16px;
+      background: linear-gradient(180deg, #f5dfb0 0%, #e7c278 55%, #b88a3f 100%);
+      border-radius: 2px 2px 6px 6px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+    }
+    .col-shaft {
+      flex: 1;
+      width: 22px;
+      background: repeating-linear-gradient(
+        90deg,
+        #475569 0px,
+        #94a3b8 3px,
+        #cbd5e1 5px,
+        #64748b 8px
+      );
+      box-shadow: inset 0 0 8px rgba(15, 23, 42, 0.55);
+    }
+    .col-base {
+      width: 32px;
+      height: 12px;
+      background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 60%, #475569 100%);
+      border-radius: 3px 3px 1px 1px;
+    }
+
+    .temple-sanctuary {
+      padding: 22px 22px 20px;
+      background: radial-gradient(circle at 50% 25%, rgba(20, 30, 62, 0.85), rgba(5, 8, 18, 0.96));
+      box-shadow: inset 0 0 36px rgba(231, 194, 120, 0.08);
+    }
+
+    .temple-stylobate {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .step-1 {
+      width: 96%;
+      height: 10px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+      border-radius: 2px 2px 0 0;
+    }
+    .step-2 {
+      width: 100%;
+      height: 11px;
+      background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+      border-radius: 2px 2px 0 0;
+    }
+    .step-3 {
+      width: 104%;
+      height: 12px;
+      background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+      border-radius: 2px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #111936 0%, #060914 70%, #03050b 100%);
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    canvas#scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      z-index: 1;
+      touch-action: none;
+    }
+    canvas#scene:active {
+      cursor: grabbing;
+    }
+
+    /* ===== LOGIN OVERLAY ===== */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 40%, rgba(16, 24, 52, 0.78), rgba(4, 6, 14, 0.90));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.85s ease, transform 0.85s ease, visibility 0.85s;
+    }
+    #login-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+      visibility: hidden;
+    }
+
+    .login-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(165deg, rgba(11, 17, 38, 0.90), rgba(6, 9, 22, 0.96));
+      border: 1px solid rgba(231, 194, 120, 0.45);
+      border-radius: 18px;
+      padding: 34px 30px 28px;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.72),
+        0 0 54px rgba(231, 194, 120, 0.12),
+        inset 0 0 36px rgba(231, 194, 120, 0.05);
+      overflow: hidden;
+    }
+
+    /* Cantoneiras em estilo grego / meandro */
+    .corner-orn {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .corner-orn::before,
+    .corner-orn::after {
+      content: "";
+      position: absolute;
+      background: var(--gold);
+    }
+    .corner-tl { top: 10px; left: 10px; }
+    .corner-tl::before { top: 0; left: 0; width: 22px; height: 1.5px; }
+    .corner-tl::after { top: 0; left: 0; width: 1.5px; height: 22px; }
+    .corner-tr { top: 10px; right: 10px; }
+    .corner-tr::before { top: 0; right: 0; width: 22px; height: 1.5px; }
+    .corner-tr::after { top: 0; right: 0; width: 1.5px; height: 22px; }
+    .corner-bl { bottom: 10px; left: 10px; }
+    .corner-bl::before { bottom: 0; left: 0; width: 22px; height: 1.5px; }
+    .corner-bl::after { bottom: 0; left: 0; width: 1.5px; height: 22px; }
+    .corner-br { bottom: 10px; right: 10px; }
+    .corner-br::before { bottom: 0; right: 0; width: 22px; height: 1.5px; }
+    .corner-br::after { bottom: 0; right: 0; width: 1.5px; height: 22px; }
+
+    .greek-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 16px;
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: 3px;
+      opacity: 0.85;
+    }
+    .greek-divider::before,
+    .greek-divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(231, 194, 120, 0.55), transparent);
+    }
+
+    .login-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(231, 194, 120, 0.18);
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+    .dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .login-badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(231, 194, 120, 0.42);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(231, 194, 120, 0.06);
+    }
+    .login-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: #fff6e5;
+      line-height: 1.08;
+      text-align: center;
+      text-shadow: 0 0 22px rgba(231, 194, 120, 0.42), 0 2px 10px rgba(0, 0, 0, 0.65);
+      margin-bottom: 6px;
+    }
+    .login-sub {
+      font-size: 12px;
+      color: #b4c0d9;
+      line-height: 1.6;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+      letter-spacing: 1.4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(231, 194, 120, 0.24);
+      background: rgba(4, 7, 16, 0.88);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(231, 194, 120, 0.16);
+    }
+    .login-btn {
+      position: relative;
+      width: 100%;
+      margin-top: 10px;
+      padding: 13.5px;
+      border: 1px solid rgba(231, 194, 120, 0.6);
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #e11d48 0%, #9f1239 55%, #5f0a22 100%);
+      color: #fff6e5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(159, 18, 57, 0.44), inset 0 1px 0 rgba(255, 232, 180, 0.38);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(225, 29, 72, 0.50), 0 0 18px rgba(231, 194, 120, 0.32);
+    }
+    .login-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .login-links button {
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    #login-feedback {
+      min-height: 18px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #fda4af;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* ===== HUD ===== */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    #hud.visible {
+      opacity: 1;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hud-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      color: var(--gold-soft);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+      letter-spacing: 0.6px;
+    }
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: rgba(9, 14, 30, 0.76);
+      border: 1px solid rgba(231, 194, 120, 0.38);
+      color: var(--gold-soft);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .pill-btn:hover {
+      background: rgba(231, 194, 120, 0.18);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .hud-bottom {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .hint-chip {
+      font-size: 11px;
+      color: #e2e8f0;
+      background: rgba(9, 14, 30, 0.68);
+      border: 1px solid rgba(244, 114, 182, 0.32);
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      text-align: center;
+    }
+    .code-bar {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(4, 7, 16, 0.82);
+      border: 1px solid rgba(231, 194, 120, 0.24);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 11px;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .code-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .code-text span.fn {
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .act-progress {
+      width: 110px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .act-progress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      transition: width 0.1s linear;
+    }
+
+    /* ===== BOOK MODAL (3D ENTRANCE + CANTO DOBRADO) ===== */
+    #book-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 6, 15, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      perspective: 1800px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    #book-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .book-wrapper {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transform: scale(0.72) rotateX(28deg) translateY(60px);
+      opacity: 0;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+    #book-modal.open .book-wrapper {
+      transform: scale(1) rotateX(0deg) translateY(0);
+      opacity: 1;
+    }
+
+    .book-shell {
+      position: relative;
+      width: 100%;
+      height: min(560px, 76vh);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: linear-gradient(90deg, #e7d5b7 0%, #f6efe2 48%, #d4be98 50%, #f6efe2 52%, #e7d5b7 100%);
+      border-radius: 14px;
+      border: 6px solid #3c2618;
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.8),
+        0 0 42px rgba(231, 194, 120, 0.18),
+        0 0 0 1px rgba(231, 194, 120, 0.48);
+      overflow: hidden;
+      perspective: 1600px;
+    }
+    .book-shell::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 26px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(60, 38, 24, 0), rgba(60, 38, 24, 0.28) 50%, rgba(60, 38, 24, 0));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .book-page {
+      position: relative;
+      padding: 20px 24px 36px;
+      color: var(--ink);
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.32s ease, opacity 0.32s ease;
+    }
+    .book-page.turning {
+      opacity: 0.2;
+      transform: rotateY(-10deg) scale(0.985);
+    }
+
+    /* Dog-eared folded corners (Canto Dobrado) */
+    .corner-fold {
+      position: absolute;
+      bottom: 0;
+      width: 44px;
+      height: 44px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      z-index: 10;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .corner-fold:disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .corner-fold-right {
+      right: 0;
+      background: linear-gradient(315deg, #2b1d12 0%, #bfa67e 44%, #f6efe2 49%, #e0cca8 55%, transparent 56%);
+      box-shadow: -3px -3px 8px rgba(43, 33, 24, 0.24);
+      border-top-left-radius: 5px;
+    }
+    .corner-fold-right:hover:not(:disabled) {
+      transform: scale(1.12);
+      transform-origin: bottom right;
+    }
+    .corner-fold-left {
+      left: 0;
+      background: linear-gradient(45deg, #2b1d12 0%, #bfa67e 44%, #f6efe2 49%, #e0cca8 55%, transparent 56%);
+      box-shadow: 3px -3px 8px rgba(43, 33, 24, 0.24);
+      border-top-right-radius: 5px;
+    }
+    .corner-fold-left:hover:not(:disabled) {
+      transform: scale(1.12);
+      transform-origin: bottom left;
+    }
+
+    .page-kicker {
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #8c6239;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 25px;
+      font-weight: 700;
+      color: #2b1d12;
+      line-height: 1.12;
+      margin-bottom: 8px;
+    }
+    .page-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      line-height: 1.46;
+      color: #3f2f21;
+    }
+    .page-number {
+      font-size: 10.5px;
+      color: #8c6239;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 290px;
+      background: #efe4d0;
+      border: 1px solid #cbb38b;
+      padding: 8px 8px 22px;
+      box-shadow: 0 10px 24px rgba(43, 33, 24, 0.18);
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .page-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17.5px;
+      line-height: 1.48;
+      color: #3f2f21;
+    }
+    .page-number {
+      font-size: 10.5px;
+      color: #8c6239;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #efe4d0;
+      border: 1px solid #cbb38b;
+      padding: 10px 10px 28px;
+      box-shadow: 0 10px 24px rgba(43, 33, 24, 0.18);
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+    .photo-fallback {
+      text-align: center;
+      padding: 16px;
+      color: #7b5e42;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+    .photo-caption {
+      font-size: 13px;
+      color: #6b5139;
+      text-align: center;
+      font-style: italic;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* ===== CRONOS & GREEK SECTION INSIDE BOOK ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .stat-box {
+      background: rgba(140, 98, 57, 0.09);
+      border: 1px solid rgba(140, 98, 57, 0.25);
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 16px;
+      color: #6d2838;
+    }
+    .stat-box span {
+      font-size: 10px;
+      color: #6b5139;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .tab-btn {
+      background: rgba(140, 98, 57, 0.1);
+      border: 1px solid rgba(140, 98, 57, 0.35);
+      color: #4a3525;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: #6d2838;
+      border-color: #6d2838;
+      color: #fff7eb;
+    }
+    .info-card {
+      background: rgba(255, 250, 240, 0.78);
+      border: 1px solid rgba(140, 98, 57, 0.28);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #3a2a1e;
+      margin-bottom: 10px;
+    }
+
+    .cronos-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1c1614;
+      color: var(--gold-soft);
+      border: 1px solid rgba(231, 194, 120, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .cronos-box svg {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+    .cronos-readout {
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .cronos-readout strong {
+      color: #fff;
+      font-size: 12.5px;
+    }
+
+    .quote-card {
+      border-left: 3px solid #9f1239;
+      padding: 8px 12px;
+      background: rgba(159, 18, 57, 0.06);
+      border-radius: 0 8px 8px 0;
+      margin: 8px 0;
+    }
+    .quote-greek {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      font-style: italic;
+      color: #6d2838;
+      margin-bottom: 3px;
+    }
+    .quote-pt {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      color: #2b1d12;
+      line-height: 1.35;
+    }
+
+    .enigma-seal {
+      background: linear-gradient(145deg, #271519, #15101b);
+      border: 1px solid rgba(231, 194, 120, 0.65);
+      color: var(--gold-soft);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: inset 0 0 24px rgba(231, 194, 120, 0.12);
+    }
+    .enigma-seal p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      line-height: 1.5;
+      color: #fff7e6;
+      margin: 10px 0 16px;
+    }
+    .action-btn {
+      background: linear-gradient(135deg, #9f1239, #d97706);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ===== BOOK CONTROLS ===== */
+    .book-controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .book-nav-btn {
+      background: rgba(15, 22, 44, 0.85);
+      border: 1px solid rgba(231, 194, 120, 0.45);
+      color: var(--gold-soft);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .book-nav-btn:hover:not(:disabled) {
+      background: rgba(231, 194, 120, 0.2);
+      border-color: var(--gold);
+    }
+    .book-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .book-indicator {
+      font-size: 11.5px;
+    @media (max-width: 560px) {
+      .book-shell {
+        grid-template-columns: 1fr;
+        height: auto;
+        max-height: 74vh;
+        overflow-y: auto;
+      }
+      .book-shell::before {
+        display: none;
+      }
+      .book-page {
+        padding: 18px 20px 30px;
+        overflow: visible;
+      }
+      .page-title {
+        font-size: 22px;
+      }
+      .corner-fold {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Opcional: substitua a trilha sintetizada por um MP3 próprio -->
+  <!-- <audio id="bg-music" src="musica.mp3" loop></audio> -->
+
+  <!-- ===== 1. TELA DE LOGIN (TEMPLO GREGO) ===== -->
+  <section id="login-screen">
+    <div class="temple-facade">
+      <!-- Frontão triangular com louros e 20.03 -->
+      <div class="temple-pediment">
+        <svg viewBox="0 0 500 92" aria-hidden="true">
+          <defs>
+            <linearGradient id="pedMarble" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="55%" stop-color="#64748b"/>
+              <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+          </defs>
+          <polygon points="8,90 250,8 492,90" fill="url(#pedMarble)" stroke="#e7c278" stroke-width="2.5"/>
+          <polygon points="44,86 250,20 456,86" fill="#0b1024" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="250" cy="57" r="21" fill="none" stroke="#e7c278" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="250" y="61" text-anchor="middle" fill="#f5dfb0" font-family="Cormorant Garamond, serif" font-size="14" font-weight="700">20.03</text>
+          <text x="195" y="62" text-anchor="middle" fill="#e7c278" font-family="serif" font-size="12" opacity="0.8">Ω</text>
+          <text x="305" y="62" text-anchor="middle" fill="#e7c278" font-family="serif" font-size="12" opacity="0.8">Δ</text>
+        </svg>
+      </div>
+      <div class="temple-architrave"></div>
+
+      <!-- Corpo com 2 colunas estriadas e santuário de login -->
+      <div class="temple-body">
+        <div class="temple-col" aria-hidden="true">
+          <div class="col-capital"></div>
+          <div class="col-shaft"></div>
+          <div class="col-base"></div>
+        </div>
+
+        <div class="temple-sanctuary">
+          <h1 class="login-title" style="font-size:32px; margin-bottom:4px;">Templo de Dois Anos</h1>
+          <div class="greek-divider" style="margin:6px 0 12px;">✦ 20 · 03 ✦</div>
+          <p class="login-sub" style="margin-bottom:14px;">
+            Digite a chave da nossa história para abrir os portões do templo.
+          </p>
+
+          <form id="login-form" autocomplete="off">
+            <div class="field">
+              <label for="user-input">USUÁRIO</label>
+              <input id="user-input" type="text" value="Eloísa (meu amor)" readonly />
+            </div>
+            <div class="field">
+              <label for="pass-input">SENHA SECRETA</label>
+              <input id="pass-input" type="password" placeholder="Ex: nossa data..." autofocus />
+            </div>
+            <button class="login-btn" type="submit">DESBLOQUEAR ESCULTURA</button>
+          </form>
+
+          <div id="login-feedback"></div>
+          <div class="login-links">
+            <span>Gabriel &amp; Eloísa</span>
+            <button type="button" id="hint-btn">Esqueci a senha</button>
+          </div>
+        </div>
+
+        <div class="temple-col" aria-hidden="true">
+          <div class="col-capital"></div>
+          <div class="col-shaft"></div>
+          <div class="col-base"></div>
+        </div>
+      </div>
+
+      <!-- Base escalonada (estilóbato) -->
+      <div class="temple-stylobate" aria-hidden="true">
+        <div class="step-1"></div>
+        <div class="step-2"></div>
+        <div class="step-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. HUD DA CENA 3D ===== -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-title">20 de Março • 2 Anos de Nós</div>
+      <div class="hud-actions">
+        <button class="pill-btn" id="replay-btn">Rever Atos</button>
+        <button class="pill-btn" id="open-book-btn">Abrir Livro</button>
+        <button class="pill-btn" id="sound-btn">Som: Ligado</button>
+        <button class="pill-btn" id="lock-btn">Bloquear</button>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="hint-chip">Arraste para girar o templo • Clique no coração para abrir o livro</div>
+      <div class="code-bar">
+        <div class="code-text" id="code-status">
+          <span class="fn">brasao()</span> — selando o emblema dourado 20.03...
+        </div>
+        <div class="act-progress"><i id="progress-fill"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 3. LIVRO / CÓDICE INTERATIVO (7 FOLHAS) ===== -->
+  <div id="book-modal" aria-hidden="true">
+    <div class="book-wrapper">
+      <div class="book-shell" id="book-shell">
+        <div class="book-page" id="page-left"></div>
+        <div class="book-page" id="page-right"></div>
+        <button class="corner-fold corner-fold-left" id="corner-prev" title="Página Anterior" aria-label="Página Anterior"></button>
+        <button class="corner-fold corner-fold-right" id="corner-next" title="Próxima Página" aria-label="Próxima Página"></button>
+      </div>
+      <div class="book-controls">
+        <button class="book-nav-btn" id="prev-page">← Página Anterior</button>
+        <span class="book-indicator" id="page-indicator">Folha 1 / 7</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button class="book-nav-btn" id="next-page">Próxima Página →</button>
+          <button class="book-nav-btn" id="close-book">Voltar ao Templo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. CONFIGURAÇÃO PERSONALIZÁVEL (FOTOS, TEXTOS E PISTA #1)
+      // ============================================================
+      const VALID_PASSWORDS = new Set([
+        "2003", "20/03", "20marco", "20março", "20demarco",
+        "20demarço", "2anos", "marco", "março"
+      ]);
+
+      const MILESTONES = [
+        {
+          kicker: "Capítulo I • 20 de Março",
+          title: "Onde Tudo Começou",
+          date: "O Primeiro Sim",
+          photo: "fotos/foto1.jpg",
+          caption: "O início da nossa história",
+          text: "Aqui você pode escrever o que sentiu no dia 20 de março quando tudo começou oficialmente. Um momento que transformou dias comuns em memórias que eu guardo com todo carinho."
+        },
+        {
+          kicker: "Capítulo II • Primeiros Passos",
+          title: "Risos e Descobertas",
+          date: "Nossas Primeiras Saídas",
+          photo: "fotos/foto2.jpg",
+          caption: "Cada conversa parecia passar rápido demais",
+          text: "Espaço para relembrar aquele passeio especial, a piada interna que nasceu ali e a certeza de que estar ao seu lado deixava qualquer lugar mais leve."
+        },
+        {
+          kicker: "Capítulo III • Cumplicidade",
+          title: "Nosso Ritmo",
+          date: "Construindo Paz",
+          photo: "fotos/foto3.jpg",
+          caption: "Quando virou casa estar perto de você",
+          text: "Escreva sobre os momentos simples — um filme, um café, um abraço depois de um dia cansativo — em que você percebeu que o amor mora nos detalhes."
+        },
+        {
+          kicker: "Capítulo IV • Aventuras",
+          title: "Memórias que Ficam",
+          date: "Viagens e Datas Especiais",
+          photo: "fotos/foto4.jpg",
+          caption: "Mais um capítulo inesquecível",
+          text: "Conte aquela história marcante de vocês dois, o lugar que adoraram visitar ou um dia que saiu diferente do planejado e virou o melhor de todos."
+        },
+        {
+          kicker: "Capítulo V • Dois Anos",
+          title: "E o Melhor Ainda Está por Vir",
+          date: "20 de Março • Hoje",
+          photo: "fotos/foto5.jpg",
+          caption: "730 dias escolhendo você",
+          text: "Dois anos ao seu lado são a minha parte favorita dessa jornada. Obrigado por ser minha parceira, meu sorriso preferido e a minha paz."
+        }
+      ];
+
+      const GREEK_FACTS = [
+        {
+          label: "Meia Olimpíada",
+          text: "Na Grécia Antiga, o tempo era contado em Olimpíadas (ciclos de 4 anos entre os jogos de Olímpia). Dois anos juntos já representam metade de uma Olimpíada inteira!"
+        },
+        {
+          label: "Guerra de Troia",
+          text: "Segundo Homero na Ilíada, o cerco de Troia durou 10 anos no mito. Os nossos 2 anos são um quinto dessa lenda — só que em vez de batalhas, construímos paz."
+        },
+        {
+          label: "Atenas Clássica",
+          text: "O apogeu clássico de Atenas durou cerca de um século, mas foi decidido em dias e anos de encontros, diálogos e escolhas — como cada dia que construímos juntos."
+        },
+        {
+          label: "Cronos & Kairós",
+          text: "Os gregos distinguiam Cronos (o tempo medido pelo relógio) de Kairós (o instante perfeito). Com você, até o Cronos parece ganhar significado de Kairós."
+        }
+      ];
+
+      const TIME_CURIOSITIES = [
+        "Em 2 anos (~63.072.000 segundos), a Terra percorreu aproximadamente 1,88 bilhão de quilômetros ao redor do Sol — e cada volta foi com você.",
+        "Durante 730 dias, acontecem cerca de 24 a 25 luas cheias e 8 mudanças de estação marcando o ritmo do tempo.",
+        "Um coração humano em repouso bate mais de 70 milhões de vezes ao longo de dois anos. Metade desses batimentos provavelmente acelerou quando você sorriu.",
+        "Na Antiguidade, clepsidras (relógios de água gregos) mediam o tempo gota a gota. 63 milhões de segundos são um oceano inteiro de momentos."
+      ];
+
+      const GREEK_QUOTES = [
+        {
+          author: "Aristóteles",
+          greek: "«μία ψυχὴ δύο σώμασιν ἐνοικοῦσα»",
+          pt: "“O amor é composto de uma única alma habitando dois corpos.”"
+        },
+        {
+          author: "Platão",
+          greek: "«Πᾶς γοῦν ποιητὴς γίγνεται οὗ ἂν Ἔρως ἅψηται.»",
+          pt: "“Ao toque do amor, todo ser humano se torna um poeta.”"
+        }
+      ];
+
+      const CLUE_1_TEXT =
+        "“Nem no céu de Apolo, nem nos mares de Poseidon: a próxima pista descansa onde a luz da noite encontra o silêncio dos seus sonhos no quarto. Procure sob o guardião das histórias — onde as páginas fecham o dia.”";
+
+      // ============================================================
+      // 2. TRILHA SONORA AMBIENTE (WEB AUDIO API)
+      // ============================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let musicTimer = null;
+      let soundOn = true;
+
+      function startSoundtrack() {
+        const bgAudio = document.getElementById("bg-music");
+        if (bgAudio) {
+          bgAudio.volume = 0.35;
+          bgAudio.play().catch(() => {});
+          return;
+        }
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return;
+        }
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = soundOn ? 0.12 : 0.0;
+        masterGain.connect(audioCtx.destination);
+
+        const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25];
+        let step = 0;
+
+        function playTone() {
+          if (!audioCtx || !soundOn) return;
+          const now = audioCtx.currentTime;
+          const freq = notes[step % notes.length];
+          step++;
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 2.5);
+        }
+
+        playTone();
+        musicTimer = setInterval(playTone, 1450);
+      }
+
+      // Efeito sonoro de página virando (ruído branco filtrado)
+      function playPageFlipSound() {
+        if (!soundOn) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.12;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const duration = 0.24;
+        const sampleRate = audioCtx.sampleRate;
+        const buffer = audioCtx.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(950, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(2100, audioCtx.currentTime + duration);
+        filter.Q.value = 1.6;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      }
+
+      // ============================================================
+      // 3. CENA 3D MONUMENTAL EM 4 ATOS (FORMFLUX / ASCII)
+      // ============================================================
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const HEART_WORDS = [
+        "AMOR", "ELO", "2ANOS", "20/03", "LINDA", "PERFEITA",
+        "PAZ", "TEAMO", "SORRISO", "SORTUDO", "VIDA", "DOCE",
+        "BRILHO", "ETERNAMENTE", "<3"
+      ];
+      const ASCII_CHARS = "@#%&$*+=<>";
+      const GREEK_CHARS = "ΩΔΘΛΠΣΦΨΞ";
+
+      const sealPts = [];
+      const templePts = [];
+      const heartPts = [];
+      const lanterns = [];
+      const stars = [];
+      const bursts = [];
+
+      // Estrelas e partículas douradas flutuantes de fundo
+      for (let i = 0; i < 190; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: Math.random() * 1.6 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.5 + Math.random() * 1.5,
+          drift: 0.00015 + Math.random() * 0.0004
+        });
+      }
+
+      // Ato 1: Brasão dourado 20.03
+      for (let i = 0; i < 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        const r = 2.05;
+        sealPts.push({
+          x: Math.cos(a) * r,
+          y: -1.62,
+          z: Math.sin(a) * r,
+          ch: i % 5 === 0 ? GREEK_CHARS[i % GREEK_CHARS.length] : (i % 2 === 0 ? "·" : "═"),
+          color: "#f3c978",
+          glow: i % 10 === 0,
+          birth: 0.1 + (i / 96) * 1.3
+        });
+      }
+      const dateStr = "20.03";
+      for (let i = 0; i < dateStr.length; i++) {
+        sealPts.push({
+          x: (i - 2) * 0.30,
+          y: -1.48,
+          z: 0,
+          ch: dateStr[i],
+          color: "#fff4d2",
+          size: 16,
+          glow: true,
+          birth: 0.6 + i * 0.15
+        });
+      }
+
+      // Ato 2: Templo Grego Detalhado (degraus + 8 colunas estriadas + capitéis dourados + entablamento)
+      const colPositions = [
+        [-2.35, -1.15], [-1.42, -1.78], [1.42, -1.78], [2.35, -1.15],
+        [-2.35, 1.15], [-1.42, 1.78], [1.42, 1.78], [2.35, 1.15]
+      ];
+      for (let step = 0; step < 3; step++) {
+        const rad = 2.95 - step * 0.24;
+        const y = -2.05 + step * 0.20;
+        const ringSteps = 64;
+        for (let i = 0; i < ringSteps; i++) {
+          const a = (i / ringSteps) * Math.PI * 2;
+          templePts.push({
+            x: Math.cos(a) * rad,
+            y,
+            z: Math.sin(a) * rad,
+            ch: step === 0 ? "▓" : (step === 1 ? "▒" : "░"),
+            color: step === 2 ? "#e2e8f0" : (step === 1 ? "#94a3b8" : "#475569"),
+            birth: 2.0 + step * 0.32 + (i / ringSteps) * 0.38
+          });
+        }
+      }
+      const fluteChars = ["║", "│", "░", "▒", "║", "│", "░", "▒"];
+      colPositions.forEach(([cx, cz], idx) => {
+        const colBirth = 2.4 + idx * 0.11;
+        // Plinto / base escalonada
+        for (let s = 0; s < 8; s++) {
+          const a = (s / 8) * Math.PI * 2;
+          templePts.push({
+            x: cx + Math.cos(a) * 0.21,
+            y: -1.48,
+            z: cz + Math.sin(a) * 0.21,
+            ch: "▄",
+            color: "#cbd5e1",
+            birth: colBirth
+          });
+        }
+        // Fuste cilíndrico estriado (8 lados)
+        for (let row = 0; row < 13; row++) {
+          const y = -1.32 + row * 0.175;
+          const taper = 0.165 - row * 0.0022;
+          for (let side = 0; side < 8; side++) {
+            const a = (side / 8) * Math.PI * 2;
+            templePts.push({
+              x: cx + Math.cos(a) * taper,
+              y,
+              z: cz + Math.sin(a) * taper,
+              ch: fluteChars[side],
+              color: side % 2 === 0 ? "#cbd5e1" : "#64748b",
+              birth: colBirth + row * 0.055
+            });
+          }
+        }
+        // Capitel dourado ornamentado
+        for (let side = 0; side < 8; side++) {
+          const a = (side / 8) * Math.PI * 2;
+          templePts.push({
+            x: cx + Math.cos(a) * 0.22,
+            y: 0.96,
+            z: cz + Math.sin(a) * 0.22,
+            ch: side % 2 === 0 ? "╦" : "╬",
+            color: "#f3c978",
+            glow: true,
+            birth: colBirth + 0.78
+          });
+        }
+      });
+      // Anel do entablamento / arquitrave conectando as colunas
+      for (let i = 0; i < 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        templePts.push({
+          x: Math.cos(a) * 2.55,
+          y: 1.12,
+          z: Math.sin(a) * 1.92,
+          ch: i % 4 === 0 ? "╬" : "═",
+          color: i % 2 === 0 ? "#e7c278" : "#cbd5e1",
+          glow: i % 8 === 0,
+          birth: 3.7 + (i / 64) * 0.45
+        });
+      }
+
+      // Ato 3: Coração 3D Monumental (scale ~1.43x, 28 x 60 + 120 núcleo brilhante)
+      let wIdx = 0;
+      const heartCenterY = 0.72;
+      for (let v = 0; v < 28; v++) {
+        const layer = (v / 27) * 2 - 1;
+        const thickness = Math.sqrt(Math.max(0.06, 1 - layer * layer));
+        const steps = 60;
+        for (let u = 0; u < steps; u++) {
+          const t = (u / steps) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          const scale = 0.122;
+          const x = hx * scale * (0.42 + 0.58 * thickness);
+          const y = hy * scale * (0.42 + 0.58 * thickness) + heartCenterY;
+          const z = layer * 1.18;
+
+          const isWord = Math.random() < 0.24;
+          const ch = isWord
+            ? HEART_WORDS[wIdx++ % HEART_WORDS.length]
+            : ASCII_CHARS[(u + v) % ASCII_CHARS.length];
+
+          const distNorm = Math.hypot(x, y - heartCenterY) / 2.25;
+          const isGold = Math.random() < 0.16;
+          const color = distNorm > 0.80
+            ? "#fecdd3"
+            : (isGold ? "#f6d27a" : (z > 0.25 ? "#fb7185" : (z > -0.25 ? "#e11d48" : "#9f1239")));
+
+          heartPts.push({
+            x, y, z,
+            ox: (Math.random() - 0.5) * 11,
+            oy: (Math.random() - 0.5) * 8.5,
+            oz: (Math.random() - 0.5) * 9.5,
+            ch,
+            color,
+            isWord,
+            glow: isGold || distNorm > 0.85,
+            birth: 4.5 + (v / 28) * 1.9 + Math.random() * 0.55
+          });
+        }
+      }
+      // Núcleo interno brilhante
+      for (let i = 0; i < 120; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * 0.72;
+        const z = (Math.random() - 0.5) * 0.65;
+        heartPts.push({
+          x: Math.cos(a) * r,
+          y: heartCenterY + Math.sin(a) * r * 0.85,
+          z,
+          ox: (Math.random() - 0.5) * 8,
+          oy: (Math.random() - 0.5) * 8,
+          oz: (Math.random() - 0.5) * 8,
+          ch: Math.random() < 0.5 ? "✦" : "♥",
+          color: Math.random() < 0.55 ? "#fff1d0" : "#fda4af",
+          isWord: false,
+          glow: true,
+          birth: 4.9 + Math.random() * 1.4
+        });
+      }
+
+      // Ato 4: Lanternas douradas ascendentes
+      for (let i = 0; i < 46; i++) {
+        lanterns.push({
+          x: (Math.random() - 0.5) * 7.8,
+          y: -2.4 + Math.random() * 6.0,
+          z: -2.4 + Math.random() * 4.4,
+          speed: 0.22 + Math.random() * 0.28,
+          sway: Math.random() * Math.PI * 2,
+          ch: Math.random() < 0.5 ? "◊" : "✦"
+        });
+      }
+
+      let sceneStarted = false;
+      let startTime = 0;
+      let rotY = 0;
+      let rotX = 0.18;
+      let isDragging = false;
+      let dragDist = 0;
+      let lastX = 0, lastY = 0;
+      let heartCenterScreen = { x: width / 2, y: height / 2, r: 140 };
+      let shockwaveDone = false;
+
+      function triggerBurst(sx, sy, count = 48) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.5 + Math.random() * 5.2;
+          bursts.push({
+            x: sx, y: sy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 1,
+            ch: Math.random() < 0.4 ? "✦" : "♥",
+            color: Math.random() < 0.5 ? "#f5d08a" : "#fb7185"
+          });
+        }
+      }
+
+      function project(p, elapsed) {
+        const autoRot = elapsed * 0.28;
+        const ry = rotY + autoRot;
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const cx = Math.cos(rotX), sx = Math.sin(rotX);
+
+        let x = p.x * cy - p.z * sy;
+        let z = p.x * sy + p.z * cy;
+        let y = p.y * cx - z * sx;
+        z = p.y * sx + z * cx;
+
+        const camZ = 7.95;
+        const fov = Math.min(width, height) * 0.82;
+        const depth = camZ - z;
+        const s = fov / Math.max(0.5, depth);
+        return {
+          x: width / 2 + x * s,
+          y: height / 2 - (y - 0.12) * s,
+          z,
+          s
+        };
+      }
+
+      const codeStatusEl = document.getElementById("code-status");
+      const progressFillEl = document.getElementById("progress-fill");
+
+      function updateStatus(elapsed) {
+        const pct = Math.min(100, (elapsed / 8.5) * 100);
+        progressFillEl.style.width = pct + "%";
+        if (elapsed < 2.0) {
+          codeStatusEl.innerHTML = `<span class="fn">brasao()</span> — gravando o selo grego dourado 20.03...`;
+        } else if (elapsed < 4.5) {
+          codeStatusEl.innerHTML = `<span class="fn">templo()</span> — erguendo degraus e 8 colunas estriadas...`;
+        } else if (elapsed < 7.5) {
+          codeStatusEl.innerHTML = `<span class="fn">coracao()</span> — condensando memória e palavras de 2 anos...`;
+        } else {
+          codeStatusEl.innerHTML = `<span class="fn">lanternas()</span> — cena completa • clique no coração para abrir o livro`;
+        }
+      }
+
+      function render(now) {
+        requestAnimationFrame(render);
+        ctx.clearRect(0, 0, width, height);
+
+        const t = now * 0.001;
+        // Estrelas e partículas douradas flutuantes (visíveis desde o login)
+        for (const st of stars) {
+          st.y -= Math.abs(st.drift) * 0.8;
+          if (st.y < -0.02) st.y = 1.02;
+          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+          ctx.fillStyle = `rgba(255, 240, 198, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (!sceneStarted) return;
+        const elapsed = t - startTime;
+        updateStatus(elapsed);
+
+        const drawQueue = [];
+
+        // Ato 1: Brasão
+        for (const p of sealPts) {
+          if (elapsed < p.birth) continue;
+          const k = Math.min(1, (elapsed - p.birth) / 0.7);
+          const pr = project(p, elapsed);
+          drawQueue.push({
+            x: pr.x, y: pr.y, z: pr.z,
+            ch: p.ch,
+            color: p.color,
+            glow: p.glow,
+            alpha: k * 0.92,
+            size: p.size || Math.max(9, pr.s * 0.14)
+          });
+        }
+
+        // Ato 2: Templo
+        for (const p of templePts) {
+          if (elapsed < p.birth) continue;
+          const k = Math.min(1, (elapsed - p.birth) / 0.65);
+          const rise = (1 - k) * -0.9;
+          const pr = project({ x: p.x, y: p.y + rise, z: p.z }, elapsed);
+          drawQueue.push({
+            x: pr.x, y: pr.y, z: pr.z,
+            ch: p.ch,
+            color: p.color,
+            glow: p.glow,
+            alpha: k * 0.86,
+            size: Math.max(9, pr.s * 0.135)
+          });
+        }
+
+        // Ato 3: Coração
+        if (elapsed >= 4.5) {
+          if (elapsed >= 7.1 && !shockwaveDone) {
+            shockwaveDone = true;
+            triggerBurst(heartCenterScreen.x, heartCenterScreen.y, 64);
+          }
+          const beat = 1 + 0.032 * Math.sin(t * 2.8);
+          const hc = project({ x: 0, y: heartCenterY, z: 0 }, elapsed);
+          heartCenterScreen = { x: hc.x, y: hc.y, r: Math.max(110, hc.s * 1.95) };
+
+          for (const p of heartPts) {
+            if (elapsed < p.birth) continue;
+            const k = Math.min(1, (elapsed - p.birth) / 1.05);
+            const ease = 1 - Math.pow(1 - k, 3);
+            const px = p.ox + (p.x * beat - p.ox) * ease;
+            const py = p.oy + (p.y * beat - p.oy) * ease;
+            const pz = p.oz + (p.z * beat - p.oz) * ease;
+            const pr = project({ x: px, y: py, z: pz }, elapsed);
+            drawQueue.push({
+              x: pr.x, y: pr.y, z: pr.z,
+              ch: p.ch,
+              color: p.color,
+              glow: p.glow,
+              alpha: 0.28 + 0.72 * ease,
+              size: p.isWord ? Math.max(10.5, pr.s * 0.115) : Math.max(9.5, pr.s * 0.145)
+            });
+          }
+        }
+
+        // Ato 4: Lanternas
+        if (elapsed >= 7.2) {
+          const lk = Math.min(1, (elapsed - 7.2) / 1.2);
+          for (const ln of lanterns) {
+            ln.y += ln.speed * 0.014;
+            if (ln.y > 3.6) ln.y = -2.4;
+            const swayX = Math.sin(t * 0.9 + ln.sway) * 0.22;
+            const pr = project({ x: ln.x + swayX, y: ln.y, z: ln.z }, elapsed * 0.25);
+            drawQueue.push({
+              x: pr.x, y: pr.y, z: pr.z,
+              ch: ln.ch,
+              color: "#f6d27a",
+              glow: true,
+              alpha: lk * 0.88,
+              size: Math.max(10, pr.s * 0.15)
+            });
+          }
+        }
+
+        drawQueue.sort((a, b) => a.z - b.z);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const d of drawQueue) {
+          ctx.globalAlpha = d.alpha;
+          ctx.fillStyle = d.color;
+          if (d.glow) {
+            ctx.shadowColor = d.color;
+            ctx.shadowBlur = 12;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+          ctx.font = `700 ${d.size.toFixed(1)}px "JetBrains Mono", monospace`;
+          ctx.fillText(d.ch, d.x, d.y);
+        }
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+
+        // Bursts de partículas
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.04;
+          b.life -= 0.018;
+          if (b.life <= 0) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = b.life;
+          ctx.fillStyle = b.color;
+          ctx.font = `700 14px "JetBrains Mono", monospace`;
+          ctx.fillText(b.ch, b.x, b.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(render);
+
+      function replayScene() {
+        startTime = performance.now() * 0.001;
+        shockwaveDone = false;
+        sceneStarted = true;
+      }
+
+      // Controles de arraste e clique no coração
+      canvas.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        dragDist = 0;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        dragDist += Math.hypot(dx, dy);
+        rotY += dx * 0.008;
+        rotX = Math.max(-0.55, Math.min(0.65, rotX + dy * 0.006));
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener("pointerup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (dragDist < 8 && sceneStarted && !bookModal.classList.contains("open")) {
+          const dist = Math.hypot(e.clientX - heartCenterScreen.x, e.clientY - heartCenterScreen.y);
+          if (dist < heartCenterScreen.r) {
+            triggerBurst(heartCenterScreen.x, heartCenterScreen.y, 48);
+            openBook();
+          }
+        }
+      });
+
+      // ============================================================
+      // 4. LOGIN E BOTÕES DO HUD
+      // ============================================================
+      const loginScreen = document.getElementById("login-screen");
+      const loginForm = document.getElementById("login-form");
+      const passInput = document.getElementById("pass-input");
+      const loginFeedback = document.getElementById("login-feedback");
+      const hud = document.getElementById("hud");
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = passInput.value.trim().toLowerCase().replace(/\s+/g, "");
+        if (VALID_PASSWORDS.has(val)) {
+          loginFeedback.textContent = "";
+          loginScreen.classList.add("hidden");
+          hud.classList.add("visible");
+          startSoundtrack();
+          replayScene();
+        } else {
+          loginFeedback.textContent = "Ops! Tente a nossa data especial de março (ex: 20/03 ou 2003).";
+        }
+      });
+
+      document.getElementById("hint-btn").addEventListener("click", () => {
+        loginFeedback.textContent = "Dica fofa: é o dia em que tudo começou em março (tente 20/03 ou 2003).";
+      });
+
+      document.getElementById("replay-btn").addEventListener("click", replayScene);
+      document.getElementById("open-book-btn").addEventListener("click", () => openBook());
+      document.getElementById("lock-btn").addEventListener("click", () => {
+        closeBook();
+        loginScreen.classList.remove("hidden");
+        hud.classList.remove("visible");
+        passInput.value = "";
+      });
+
+      const soundBtn = document.getElementById("sound-btn");
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        const bgAudio = document.getElementById("bg-music");
+        if (bgAudio) bgAudio.muted = !soundOn;
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(soundOn ? 0.12 : 0.0, audioCtx.currentTime, 0.08);
+        }
+        soundBtn.textContent = soundOn ? "Som: Ligado" : "Som: Mudo";
+      });
+
+      // ============================================================
+      // 5. LIVRO INTERATIVO (7 FOLHAS)
+      // ============================================================
+      const bookModal = document.getElementById("book-modal");
+      const pageLeft = document.getElementById("page-left");
+      const pageRight = document.getElementById("page-right");
+      const pageIndicator = document.getElementById("page-indicator");
+      const prevBtn = document.getElementById("prev-page");
+      const nextBtn = document.getElementById("next-page");
+      const cornerPrev = document.getElementById("corner-prev");
+      const cornerNext = document.getElementById("corner-next");
+
+      let currentSpread = 0; // 0..4 marcos, 5 grecia+cronos, 6 pista #1
+      let activeGreekIdx = 0;
+      let activeQuoteIdx = 0;
+      let activeCuriosityIdx = 0;
+      let clockInterval = null;
+
+      function openBook() {
+        bookModal.classList.add("open");
+        bookModal.setAttribute("aria-hidden", "false");
+        playPageFlipSound();
+        renderSpread();
+      }
+      function closeBook() {
+        bookModal.classList.remove("open");
+        bookModal.setAttribute("aria-hidden", "true");
+        if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+      }
+      document.getElementById("close-book").addEventListener("click", closeBook);
+
+      function updateCronosClock() {
+        const now = new Date();
+        const sec = now.getSeconds();
+        const min = now.getMinutes();
+        const hr = now.getHours() % 12;
+
+        const secHand = document.getElementById("hand-sec");
+        const minHand = document.getElementById("hand-min");
+        const hrHand = document.getElementById("hand-hr");
+        const liveEl = document.getElementById("cronos-live");
+
+        if (secHand) secHand.setAttribute("transform", `rotate(${sec * 6} 50 50)`);
+        if (minHand) minHand.setAttribute("transform", `rotate(${min * 6 + sec * 0.1} 50 50)`);
+        if (hrHand) hrHand.setAttribute("transform", `rotate(${hr * 30 + min * 0.5} 50 50)`);
+
+        if (liveEl) {
+          const target = new Date("2027-03-20T00:00:00-03:00");
+          const diff = Math.max(0, Math.floor((target - now) / 1000));
+          const d = Math.floor(diff / 86400);
+          const h = Math.floor((diff % 86400) / 3600);
+          const m = Math.floor((diff % 3600) / 60);
+          const s = diff % 60;
+          liveEl.textContent = `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s até 20/03/2027`;
+        }
+      }
+
+      function renderSpread() {
+        if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+        pageLeft.classList.add("turning");
+        pageRight.classList.add("turning");
+
+        setTimeout(() => {
+          if (currentSpread < MILESTONES.length) {
+            const m = MILESTONES[currentSpread];
+            pageLeft.innerHTML = `
+              <div>
+                <div class="page-kicker">${m.kicker}</div>
+                <div class="photo-frame">
+                  <img src="${m.photo}" alt="${m.title}"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                  <div class="photo-fallback" style="display:none;">
+                    Coloque sua foto em<br/><strong>${m.photo}</strong><br/><br/>✦ ${m.title} ✦
+                  </div>
+                </div>
+                <div class="photo-caption">${m.caption}</div>
+              </div>
+              <div class="page-number">Página ${currentSpread * 2 + 1}</div>
+            `;
+            pageRight.innerHTML = `
+              <div>
+                <div class="page-kicker">${m.date}</div>
+                <h2 class="page-title">${m.title}</h2>
+                <p class="page-body">${m.text}</p>
+              </div>
+              <div class="page-number" style="text-align:right;">Página ${currentSpread * 2 + 2}</div>
+            `;
+          } else if (currentSpread === 5) {
+            // Folha 6: Epílogo, Grécia, Frases & Cronos
+            pageLeft.innerHTML = `
+              <div>
+                <div class="page-kicker">Epílogo • O Peso do Tempo &amp; a Grécia</div>
+                <h2 class="page-title">2 Anos em Números</h2>
+                <div class="stats-grid">
+                  <div class="stat-box"><strong>730</strong><span>Dias</span></div>
+                  <div class="stat-box"><strong>17.520</strong><span>Horas</span></div>
+                  <div class="stat-box"><strong>1.051.200</strong><span>Minutos</span></div>
+                  <div class="stat-box"><strong>63.072.000</strong><span>Segundos</span></div>
+                </div>
+                <div class="tab-row" id="greek-tabs">
+                  ${GREEK_FACTS.map((f, i) => `<button class="tab-btn ${i === activeGreekIdx ? "active" : ""}" data-g="${i}">${f.label}</button>`).join("")}
+                </div>
+                <div class="info-card" id="greek-card">${GREEK_FACTS[activeGreekIdx].text}</div>
+                <div class="tab-row" id="quote-tabs">
+                  ${GREEK_QUOTES.map((q, i) => `<button class="tab-btn ${i === activeQuoteIdx ? "active" : ""}" data-q="${i}">${q.author}</button>`).join("")}
+                </div>
+                <div class="quote-card" id="quote-card">
+                  <div class="quote-greek">${GREEK_QUOTES[activeQuoteIdx].greek}</div>
+                  <div class="quote-pt">${GREEK_QUOTES[activeQuoteIdx].pt}</div>
+                </div>
+              </div>
+              <div class="page-number">Página 11</div>
+            `;
+            pageRight.innerHTML = `
+              <div>
+                <div class="page-kicker">Cronos em Movimento</div>
+                <h2 class="page-title">O Relógio do Tempo</h2>
+                <div class="cronos-box">
+                  <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="#e7c278" stroke-width="2.5"/>
+                    <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(231,194,120,0.28)" stroke-width="1" stroke-dasharray="2 4"/>
+                    <line id="hand-hr" x1="50" y1="50" x2="50" y2="27" stroke="#fff7eb" stroke-width="3.2" stroke-linecap="round"/>
+                    <line id="hand-min" x1="50" y1="50" x2="50" y2="18" stroke="#f5dfb0" stroke-width="2.2" stroke-linecap="round"/>
+                    <line id="hand-sec" x1="50" y1="50" x2="50" y2="14" stroke="#fb7185" stroke-width="1.4" stroke-linecap="round"/>
+                    <circle cx="50" cy="50" r="3" fill="#e7c278"/>
+                  </svg>
+                  <div class="cronos-readout">
+                    <strong>63.072.000 segundos</strong><br/>
+                    Contagem ao vivo:<br/>
+                    <span id="cronos-live">--</span>
+                  </div>
+                </div>
+                <div class="page-kicker" style="margin-top:8px;">Fatos Curiosos do Tempo</div>
+                <div class="info-card" id="curiosity-text">${TIME_CURIOSITIES[activeCuriosityIdx]}</div>
+                <button class="action-btn" id="next-curiosity">Outra curiosidade</button>
+              </div>
+              <div class="page-number" style="text-align:right;">Página 12</div>
+            `;
+
+            pageLeft.querySelectorAll("[data-g]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                activeGreekIdx = Number(btn.dataset.g);
+                renderSpread();
+              });
+            });
+            pageLeft.querySelectorAll("[data-q]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                activeQuoteIdx = Number(btn.dataset.q);
+                renderSpread();
+              });
+            });
+            document.getElementById("next-curiosity").addEventListener("click", () => {
+              activeCuriosityIdx = (activeCuriosityIdx + 1) % TIME_CURIOSITIES.length;
+              document.getElementById("curiosity-text").textContent = TIME_CURIOSITIES[activeCuriosityIdx];
+            });
+
+            updateCronosClock();
+            clockInterval = setInterval(updateCronosClock, 1000);
+          } else {
+            // Folha 7: Pista #1
+            pageLeft.innerHTML = `
+              <div>
+                <div class="page-kicker">Caça ao Tesouro • Etapa Final</div>
+                <h2 class="page-title">O Mapa Começa Agora</h2>
+                <p class="page-body">
+                  As páginas digitais terminam aqui, mas a nossa história de dois anos continua fora da tela. Preparei uma carta manuscrita e 4 pistas escondidas pelo meu quarto.
+                </p>
+              </div>
+              <div class="page-number">Página 13</div>
+            `;
+            pageRight.innerHTML = `
+              <div>
+                <div class="enigma-seal">
+                  <div class="page-kicker" style="color:var(--gold); margin:0;">Pista #1 — O Primeiro Enigma</div>
+                  <p id="clue-1-copy">${CLUE_1_TEXT}</p>
+                  <button class="action-btn" id="copy-clue-btn">Copiar Pista #1</button>
+                </div>
+              </div>
+              <div class="page-number" style="text-align:right;">Página 14 • Fim</div>
+            `;
+            document.getElementById("copy-clue-btn").addEventListener("click", (e) => {
+              const ta = document.createElement("textarea");
+              ta.value = CLUE_1_TEXT;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              try {
+                document.execCommand("copy");
+                e.target.textContent = "Pista copiada!";
+                setTimeout(() => { e.target.textContent = "Copiar Pista #1"; }, 1800);
+              } catch (err) {}
+              document.body.removeChild(ta);
+            });
+          }
+
+          pageIndicator.textContent = `Folha ${currentSpread + 1} / 7`;
+          prevBtn.disabled = currentSpread === 0;
+          nextBtn.disabled = currentSpread === 6;
+          cornerPrev.disabled = currentSpread === 0;
+          cornerNext.disabled = currentSpread === 6;
+
+          pageLeft.classList.remove("turning");
+          pageRight.classList.remove("turning");
+        }, 160);
+      }
+
+      function goToSpread(delta) {
+        const next = currentSpread + delta;
+        if (next < 0 || next > 6) return;
+        currentSpread = next;
+        playPageFlipSound();
+        renderSpread();
+      }
+
+      prevBtn.addEventListener("click", () => goToSpread(-1));
+      nextBtn.addEventListener("click", () => goToSpread(1));
+      cornerPrev.addEventListener("click", () => goToSpread(-1));
+      cornerNext.addEventListener("click", () => goToSpread(1));
+
+      window.addEventListener("keydown", (e) => {
+        if (!bookModal.classList.contains("open")) return;
+        if (e.key === "ArrowRight") goToSpread(1);
+        if (e.key === "ArrowLeft") goToSpread(-1);
+        if (e.key === "Escape") closeBook();
+      });
+
+      // Swipe no celular dentro do livro
+      let touchStartX = 0;
+      const bookShell = document.getElementById("book-shell");
+      bookShell.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+      bookShell.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (dx < -55) goToSpread(1);
+        if (dx > 55) goToSpread(-1);
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
