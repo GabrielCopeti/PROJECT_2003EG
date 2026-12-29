@@ -1,6 +1,7 @@
 /* =====================================================================
    TEMPLO DE DOIS ANOS — GABRIEL & ELOÍSA (20.03)
-   Design System, Templo Clássico, HUD, Livro 3D e Lightbox
+   Design System, Templo Clássico, HUD, Virada de Página 3D Real,
+   Ampulheta de Cronos, Pote de Motivos, Carta Lacrada e Céu de 20.03
    ===================================================================== */
 
 :root {
@@ -39,7 +40,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ===== CANVAS 3D ===== */
+/* ===== CANVAS 3D & CAMADA DE PÉTALAS ===== */
 canvas#scene {
   position: fixed;
   inset: 0;
@@ -57,6 +58,16 @@ canvas#scene:active {
 
 canvas#scene.hover-interactive {
   cursor: pointer;
+}
+
+canvas#petals-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 50;
 }
 
 /* ===== 1. TELA DE LOGIN (TEMPLO CLÁSSICO) ===== */
@@ -106,7 +117,6 @@ canvas#scene.hover-interactive {
   transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
 }
 
-/* Animação de portões abrindo ao desbloquear */
 #login-screen.unlocking .temple-pediment,
 #login-screen.unlocking .temple-architrave {
   transform: translateY(-28px);
@@ -138,7 +148,6 @@ canvas#scene.hover-interactive {
   transition: transform 0.7s ease, opacity 0.65s ease;
 }
 
-/* Tremida suave em senha incorreta */
 @keyframes templeShake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-8px); }
@@ -493,7 +502,6 @@ canvas#scene.hover-interactive {
   border-color: var(--gold);
 }
 
-/* Toast secreto das colunas */
 #easter-toast {
   position: absolute;
   top: 76px;
@@ -589,7 +597,7 @@ canvas#scene.hover-interactive {
   transition: width 0.12s linear;
 }
 
-/* ===== 3. LIVRO / CÓDICE INTERATIVO (3D FLIP + PERGAMINHO) ===== */
+/* ===== 3. LIVRO / CÓDICE INTERATIVO (VIRADA 3D REALISTA) ===== */
 #book-modal {
   position: fixed;
   inset: 0;
@@ -601,7 +609,7 @@ canvas#scene.hover-interactive {
   background: rgba(4, 6, 15, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  perspective: 1800px;
+  perspective: 2000px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.42s ease;
@@ -632,7 +640,7 @@ canvas#scene.hover-interactive {
 .book-shell {
   position: relative;
   width: 100%;
-  height: min(565px, 76vh);
+  height: min(575px, 77vh);
   display: grid;
   grid-template-columns: 1fr 1fr;
   background:
@@ -646,8 +654,20 @@ canvas#scene.hover-interactive {
     0 0 42px rgba(231, 194, 120, 0.16),
     inset 0 0 0 1px rgba(231, 194, 120, 0.35),
     0 0 0 1px rgba(231, 194, 120, 0.48);
-  overflow: hidden;
   perspective: 2200px;
+  transform-style: preserve-3d;
+}
+
+/* Múltiplas folhas empilhadas nas bordas laterais do livro */
+.book-shell::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 8px;
+  border-left: 3px double rgba(120, 84, 48, 0.35);
+  border-right: 3px double rgba(120, 84, 48, 0.35);
+  pointer-events: none;
+  z-index: 5;
 }
 
 /* Sombra da lombada central */
@@ -657,25 +677,32 @@ canvas#scene.hover-interactive {
   top: 0;
   bottom: 0;
   left: 50%;
-  width: 30px;
+  width: 34px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, rgba(60, 38, 24, 0), rgba(60, 38, 24, 0.30) 50%, rgba(60, 38, 24, 0));
+  background: linear-gradient(90deg, rgba(60, 38, 24, 0), rgba(52, 31, 18, 0.34) 50%, rgba(60, 38, 24, 0));
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
 }
 
 .book-page {
   position: relative;
-  padding: 22px 26px 36px;
+  padding: 20px 25px 34px;
   color: var(--ink);
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: opacity 0.22s ease;
   scrollbar-width: thin;
   scrollbar-color: rgba(140, 98, 57, 0.45) transparent;
+}
+
+.book-page-left {
+  border-radius: 8px 0 0 8px;
+}
+
+.book-page-right {
+  border-radius: 0 8px 8px 0;
 }
 
 .book-page::-webkit-scrollbar {
@@ -691,11 +718,27 @@ canvas#scene.hover-interactive {
   border-radius: 99px;
 }
 
-.book-page.fading {
-  opacity: 0.35;
+/* Sombra projetada sobre as páginas fixas enquanto a folha vira */
+.book-turn-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(35, 20, 10, 0.32), rgba(35, 20, 10, 0.08) 65%, transparent);
 }
 
-/* Folha 3D que vira fisicamente sobre o livro */
+@keyframes turnShadowPulse {
+  0% { opacity: 0; }
+  48% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.book-turn-shadow.active {
+  animation: turnShadowPulse 0.68s ease forwards;
+}
+
+/* Folha 3D real com frente e verso contendo o HTML vivo das páginas */
 .flip-sheet {
   position: absolute;
   top: 0;
@@ -705,76 +748,140 @@ canvas#scene.hover-interactive {
   transform-origin: left center;
   transform-style: preserve-3d;
   pointer-events: none;
-  z-index: 8;
+  z-index: 9;
   opacity: 0;
-  will-change: transform, opacity;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.flip-sheet.turning {
+  opacity: 1;
+  visibility: visible;
 }
 
 .flip-face {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: linear-gradient(90deg, #e5d2b3 0%, #f6efe2 16%, #f8f2e7 88%, #e2cea8 100%);
-  box-shadow: inset 10px 0 24px rgba(58, 35, 21, 0.16), 0 0 26px rgba(0, 0, 0, 0.24);
+  color: var(--ink);
+}
+
+.flip-front {
+  border-radius: 0 8px 8px 0;
+  background:
+    radial-gradient(ellipse at 70% 25%, rgba(255, 250, 240, 0.65), transparent 65%),
+    linear-gradient(90deg, #dfcba9 0%, #f6efe2 10%, #f8f2e6 88%, #e4cfa9 100%);
+  box-shadow:
+    inset 14px 0 26px rgba(58, 35, 21, 0.2),
+    -8px 0 28px rgba(24, 14, 7, 0.28);
 }
 
 .flip-back {
   transform: rotateY(180deg);
-  background: linear-gradient(270deg, #e5d2b3 0%, #f6efe2 16%, #f8f2e7 88%, #e2cea8 100%);
-  box-shadow: inset -10px 0 24px rgba(58, 35, 21, 0.16), 0 0 26px rgba(0, 0, 0, 0.24);
+  border-radius: 8px 0 0 8px;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgba(255, 250, 240, 0.65), transparent 65%),
+    linear-gradient(270deg, #dfcba9 0%, #f6efe2 10%, #f8f2e6 88%, #e4cfa9 100%);
+  box-shadow:
+    inset -14px 0 26px rgba(58, 35, 21, 0.2),
+    8px 0 28px rgba(24, 14, 7, 0.28);
 }
 
-@keyframes flipNext {
+.flip-page-content {
+  width: 100%;
+  height: 100%;
+  padding: 20px 25px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.flip-front .page-number {
+  padding-right: 34px;
+}
+
+.flip-back .page-number {
+  padding-left: 34px;
+}
+
+/* Reflexo e sombra cilíndrica simulando a curvatura do papel ao virar */
+.flip-page-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(42, 25, 12, 0.26) 0%,
+    rgba(255, 250, 238, 0.42) 38%,
+    rgba(42, 25, 12, 0.14) 75%,
+    rgba(42, 25, 12, 0.28) 100%
+  );
+}
+
+@keyframes sheenWave {
+  0% { opacity: 0.05; }
+  50% { opacity: 0.88; }
+  100% { opacity: 0.05; }
+}
+
+.flip-sheet.turning .flip-page-sheen {
+  animation: sheenWave 0.68s ease-in-out forwards;
+}
+
+@keyframes realisticFlipNext {
   0% {
-    opacity: 1;
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) skewY(0deg);
   }
-  50% {
-    opacity: 1;
-    transform: rotateY(-90deg);
+  35% {
+    transform: rotateY(-58deg) skewY(-1.3deg);
+  }
+  65% {
+    transform: rotateY(-124deg) skewY(1.1deg);
   }
   100% {
-    opacity: 0.92;
-    transform: rotateY(-180deg);
+    transform: rotateY(-180deg) skewY(0deg);
   }
 }
 
-@keyframes flipPrev {
+@keyframes realisticFlipPrev {
   0% {
-    opacity: 1;
-    transform: rotateY(-180deg);
+    transform: rotateY(-180deg) skewY(0deg);
   }
-  50% {
-    opacity: 1;
-    transform: rotateY(-90deg);
+  35% {
+    transform: rotateY(-122deg) skewY(1.3deg);
+  }
+  65% {
+    transform: rotateY(-56deg) skewY(-1.1deg);
   }
   100% {
-    opacity: 0.92;
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) skewY(0deg);
   }
 }
 
 .flip-sheet.anim-next {
-  animation: flipNext 0.44s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+  animation: realisticFlipNext 0.68s cubic-bezier(0.42, 0.04, 0.28, 0.98) forwards;
 }
 
 .flip-sheet.anim-prev {
-  animation: flipPrev 0.44s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+  animation: realisticFlipPrev 0.68s cubic-bezier(0.42, 0.04, 0.28, 0.98) forwards;
 }
 
-/* Cantos dobrados (Dog-eared corners) */
+/* Cantos dobrados interativos (Dog-eared corners) */
 .corner-fold {
   position: absolute;
   bottom: 0;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border: none;
   padding: 0;
   background: transparent;
   cursor: pointer;
-  z-index: 10;
-  transition: transform 0.22s ease, opacity 0.22s ease;
+  z-index: 11;
+  transition: width 0.24s ease, height 0.24s ease, opacity 0.22s ease;
 }
 
 .corner-fold:disabled {
@@ -784,26 +891,28 @@ canvas#scene.hover-interactive {
 
 .corner-fold-right {
   right: 0;
+  border-bottom-right-radius: 8px;
   background: linear-gradient(315deg, #2b1d12 0%, #bfa67e 44%, #f6efe2 49%, #e0cca8 55%, transparent 56%);
   box-shadow: -3px -3px 8px rgba(43, 33, 24, 0.24);
-  border-top-left-radius: 5px;
+  border-top-left-radius: 6px;
 }
 
 .corner-fold-right:hover:not(:disabled) {
-  transform: scale(1.14);
-  transform-origin: bottom right;
+  width: 58px;
+  height: 58px;
 }
 
 .corner-fold-left {
   left: 0;
+  border-bottom-left-radius: 8px;
   background: linear-gradient(45deg, #2b1d12 0%, #bfa67e 44%, #f6efe2 49%, #e0cca8 55%, transparent 56%);
   box-shadow: 3px -3px 8px rgba(43, 33, 24, 0.24);
-  border-top-right-radius: 5px;
+  border-top-right-radius: 6px;
 }
 
 .corner-fold-left:hover:not(:disabled) {
-  transform: scale(1.14);
-  transform-origin: bottom left;
+  width: 58px;
+  height: 58px;
 }
 
 /* Tipografia interna do livro */
@@ -818,23 +927,23 @@ canvas#scene.hover-interactive {
 
 .page-title {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 27px;
+  font-size: 26px;
   font-weight: 700;
   color: #2b1d12;
   line-height: 1.12;
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .page-body {
   font-family: 'Cormorant Garamond', serif;
   font-size: 18px;
-  line-height: 1.52;
+  line-height: 1.5;
   color: #3f2f21;
   user-select: text;
 }
 
 .page-ornament {
-  margin: 16px 0 6px;
+  margin: 14px 0 6px;
   color: #a67c52;
   font-size: 12px;
   letter-spacing: 5px;
@@ -849,21 +958,21 @@ canvas#scene.hover-interactive {
 }
 
 .book-page-left .page-number {
-  padding-left: 34px;
+  padding-left: 36px;
 }
 
 .book-page-right .page-number {
-  padding-right: 34px;
+  padding-right: 36px;
 }
 
-/* Moldura Polaroid + zoom */
+/* Moldura Polaroid + Carimbo Clássico + Zoom */
 .photo-frame {
   width: 100%;
   aspect-ratio: 4 / 3;
-  max-height: 310px;
-  background: #f5ecdc;
+  max-height: 300px;
+  background: #f7efdf;
   border: 1px solid #cbb38b;
-  padding: 9px 9px 24px;
+  padding: 9px 9px 28px;
   box-shadow: 0 12px 26px rgba(43, 33, 24, 0.18);
   border-radius: 4px;
   position: relative;
@@ -871,7 +980,19 @@ canvas#scene.hover-interactive {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
+}
+
+.photo-stamp {
+  position: absolute;
+  left: 12px;
+  bottom: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #7c4d2b;
+  opacity: 0.88;
 }
 
 .photo-frame.has-photo {
@@ -881,12 +1002,12 @@ canvas#scene.hover-interactive {
 .photo-frame.has-photo::after {
   content: "⤢ Ampliar";
   position: absolute;
-  right: 14px;
-  bottom: 4px;
+  right: 12px;
+  bottom: 5px;
   font-size: 9.5px;
   color: #8c6239;
   letter-spacing: 0.5px;
-  opacity: 0.75;
+  opacity: 0.78;
   transition: opacity 0.2s;
 }
 
@@ -947,31 +1068,31 @@ canvas#scene.hover-interactive {
   font-family: 'Cormorant Garamond', serif;
 }
 
-/* ===== FOLHA 6: GRÉCIA & CRONOS ===== */
+/* ===== FOLHA 6: GRÉCIA, AMPULHETA DE CRONOS & POTE DE MOTIVOS ===== */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin: 8px 0 12px;
+  gap: 7px;
+  margin: 6px 0 10px;
 }
 
 .stat-box {
   background: rgba(140, 98, 57, 0.09);
   border: 1px solid rgba(140, 98, 57, 0.25);
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 7px 9px;
   text-align: center;
 }
 
 .stat-box strong {
   display: block;
-  font-size: 15.5px;
+  font-size: 15px;
   color: #6d2838;
   font-variant-numeric: tabular-nums;
 }
 
 .stat-box span {
-  font-size: 9.5px;
+  font-size: 9px;
   color: #6b5139;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -980,18 +1101,18 @@ canvas#scene.hover-interactive {
 .tab-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 9px;
+  gap: 5px;
+  margin: 6px 0 8px;
 }
 
 .tab-btn {
   background: rgba(140, 98, 57, 0.1);
   border: 1px solid rgba(140, 98, 57, 0.35);
   color: #4a3525;
-  padding: 4px 9px;
+  padding: 4px 8px;
   border-radius: 999px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: 9.5px;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -1007,72 +1128,197 @@ canvas#scene.hover-interactive {
   background: rgba(255, 250, 240, 0.82);
   border: 1px solid rgba(140, 98, 57, 0.28);
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 9px 11px;
   font-family: 'Cormorant Garamond', serif;
-  font-size: 16.5px;
-  line-height: 1.45;
+  font-size: 15.8px;
+  line-height: 1.42;
   color: #3a2a1e;
-  margin-bottom: 10px;
-  transition: opacity 0.2s ease;
-}
-
-.cronos-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #181314;
-  color: var(--gold-soft);
-  border: 1px solid rgba(231, 194, 120, 0.45);
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-}
-
-.cronos-box svg {
-  width: 70px;
-  height: 70px;
-  flex-shrink: 0;
-}
-
-.cronos-readout {
-  font-size: 11px;
-  line-height: 1.55;
-  font-variant-numeric: tabular-nums;
-}
-
-.cronos-readout strong {
-  color: #fff;
-  font-size: 12px;
-}
-
-.cronos-sub {
-  display: block;
-  margin-top: 2px;
-  color: #fda4af;
-  font-size: 10.5px;
+  margin-bottom: 8px;
 }
 
 .quote-card {
   border-left: 3px solid var(--crimson-deep);
-  padding: 8px 12px;
+  padding: 7px 11px;
   background: rgba(159, 18, 57, 0.06);
   border-radius: 0 8px 8px 0;
-  margin: 8px 0;
+  margin: 6px 0;
 }
 
 .quote-greek {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 15px;
+  font-size: 14.5px;
   font-style: italic;
   color: #6d2838;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .quote-pt {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 17px;
+  font-size: 16px;
   color: #2b1d12;
-  line-height: 1.35;
+  line-height: 1.32;
+}
+
+/* Ampulheta Dourada de Cronos */
+.hourglass-card {
+  background: linear-gradient(155deg, #1b1416 0%, #110d14 100%);
+  color: var(--gold-soft);
+  border: 1px solid rgba(231, 194, 120, 0.52);
+  border-radius: 11px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
+  box-shadow: inset 0 0 24px rgba(231, 194, 120, 0.08);
+}
+
+.hourglass-top-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.hourglass-svg {
+  width: 68px;
+  height: 92px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(231, 194, 120, 0.25));
+}
+
+@keyframes sandStreamFlow {
+  0% { stroke-dashoffset: 16; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes grainSparkle1 {
+  0%, 100% { opacity: 0.2; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(6px); }
+}
+
+@keyframes grainSparkle2 {
+  0%, 100% { opacity: 0.85; transform: translateY(4px); }
+  50% { opacity: 0.25; transform: translateY(-3px); }
+}
+
+.sand-stream {
+  stroke-dasharray: 3 3;
+  animation: sandStreamFlow 0.55s linear infinite;
+}
+
+.sand-grain-1 {
+  animation: grainSparkle1 1.3s ease-in-out infinite;
+}
+
+.sand-grain-2 {
+  animation: grainSparkle2 1.1s ease-in-out infinite;
+}
+
+.hourglass-readout {
+  font-size: 10.5px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.hourglass-readout strong {
+  color: #fff8e7;
+  font-size: 12px;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.hourglass-countdown {
+  display: block;
+  margin-top: 3px;
+  color: #fda4af;
+  font-size: 10px;
+}
+
+.hourglass-poetry {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(231, 194, 120, 0.2);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.38;
+  color: #fae8c8;
+}
+
+/* Pote Digital: Motivos para Eu Te Amar */
+.love-jar-box {
+  background: linear-gradient(180deg, rgba(255, 250, 242, 0.9), rgba(244, 232, 211, 0.85));
+  border: 1px solid rgba(159, 18, 57, 0.28);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 6px;
+}
+
+.love-jar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.love-jar-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #9f1239;
+}
+
+.love-jar-counter {
+  font-size: 9.5px;
+  color: #8c6239;
+}
+
+.love-jar-note {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16.5px;
+  line-height: 1.38;
+  color: #2b1d12;
+  min-height: 44px;
+  margin-bottom: 8px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.love-jar-note.pop {
+  opacity: 0.25;
+  transform: translateY(3px);
+}
+
+.mini-btn-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  background: linear-gradient(135deg, #9f1239, #c87a1a);
+  color: #fff;
+  border: 1px solid rgba(245, 223, 176, 0.32);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.action-btn-secondary {
+  background: rgba(140, 98, 57, 0.14);
+  color: #4a3525;
+  border: 1px solid rgba(140, 98, 57, 0.38);
+}
+
+.action-btn-secondary:hover {
+  background: rgba(140, 98, 57, 0.24);
 }
 
 /* ===== FOLHA 7: ENIGMA / CAÇA AO TESOURO ===== */
@@ -1087,29 +1333,163 @@ canvas#scene.hover-interactive {
 
 .enigma-seal p {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 20px;
-  line-height: 1.5;
+  font-size: 19.5px;
+  line-height: 1.48;
   color: #fff7e6;
   margin: 10px 0 16px;
   user-select: text;
 }
 
-.action-btn {
-  background: linear-gradient(135deg, #9f1239, #c87a1a);
-  color: #fff;
-  border: 1px solid rgba(245, 223, 176, 0.32);
-  border-radius: 8px;
-  padding: 9px 14px;
-  font-family: 'JetBrains Mono', monospace;
+.qr-link-card {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(140, 98, 57, 0.1);
+  border: 1px dashed rgba(140, 98, 57, 0.42);
   font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  color: #5c422c;
+  line-height: 1.45;
 }
 
-.action-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
+.qr-link-card a {
+  display: inline-block;
+  margin-top: 5px;
+  color: #9f1239;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ===== FOLHA 8: CARTA LACRADA COM SELO DE CERA ===== */
+.wax-seal-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  padding: 10px 6px;
+}
+
+.wax-emblem {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f43f5e 0%, #be123c 48%, #690820 88%, #450515 100%);
+  border: 3px solid rgba(231, 194, 120, 0.78);
+  box-shadow:
+    0 12px 26px rgba(69, 5, 21, 0.45),
+    inset 0 2px 6px rgba(255, 220, 220, 0.35),
+    inset 0 -5px 12px rgba(25, 2, 8, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-soft);
+  margin-bottom: 14px;
+  position: relative;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.wax-emblem::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(245, 223, 176, 0.65);
+}
+
+.wax-emblem-monogram {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.wax-emblem-date {
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
+  opacity: 0.9;
+}
+
+.wax-emblem.breaking {
+  transform: scale(1.28) rotate(12deg);
+  opacity: 0;
+}
+
+.wax-unlock-form {
+  width: 100%;
+  max-width: 310px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wax-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(140, 98, 57, 0.48);
+  background: rgba(255, 251, 244, 0.92);
+  color: #2b1d12;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+  user-select: text;
+}
+
+.wax-input:focus {
+  border-color: #9f1239;
+  box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.14);
+}
+
+.wax-feedback {
+  min-height: 16px;
+  font-size: 11px;
+  color: #9f1239;
+  line-height: 1.35;
+}
+
+.wax-hint-btn {
+  background: none;
+  border: none;
+  color: #7c4d2b;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.letter-manuscript {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(231, 194, 120, 0.22), transparent 70%),
+    rgba(255, 251, 243, 0.72);
+  border: 1px solid rgba(140, 98, 57, 0.34);
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: inset 0 0 22px rgba(140, 98, 57, 0.08);
+}
+
+.letter-manuscript p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17.5px;
+  line-height: 1.48;
+  color: #2b1d12;
+  margin-bottom: 10px;
+  user-select: text;
+}
+
+.letter-signature {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 700;
+  color: #9f1239;
+  text-align: right;
+  margin-top: 8px;
 }
 
 /* ===== CONTROLES DO LIVRO ===== */
@@ -1156,6 +1536,14 @@ canvas#scene.hover-interactive {
   transform: scale(1.25);
 }
 
+.book-dot-sealed {
+  border-color: #fb7185;
+}
+
+.book-dot-sealed.active {
+  background: #fb7185;
+}
+
 .book-right-actions {
   display: flex;
   gap: 8px;
@@ -1190,7 +1578,158 @@ canvas#scene.hover-interactive {
   border-color: rgba(244, 114, 182, 0.45);
 }
 
-/* ===== 4. LIGHTBOX / ZOOM DE FOTO ===== */
+/* ===== 4. MODAL "CÉU DE 20.03" ===== */
+#sky-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 5, 13, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+
+#sky-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sky-card {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 15%, #131d42 0%, #070b1a 80%);
+  border: 1px solid rgba(231, 194, 120, 0.5);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), inset 0 0 36px rgba(231, 194, 120, 0.08);
+}
+
+.sky-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(231, 194, 120, 0.4);
+  background: rgba(8, 12, 28, 0.8);
+  color: var(--gold-soft);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.sky-kicker {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+  padding-right: 44px;
+}
+
+.sky-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  color: #fff6e5;
+  margin-bottom: 14px;
+  padding-right: 44px;
+}
+
+.sky-visual-grid {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sky-moon-panel,
+.sky-constellation-panel {
+  background: rgba(5, 8, 20, 0.72);
+  border: 1px solid rgba(231, 194, 120, 0.24);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.sky-moon-svg {
+  width: 96px;
+  height: 96px;
+}
+
+.sky-moon-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--gold-soft);
+  margin-top: 4px;
+}
+
+.sky-moon-sub {
+  font-size: 10px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.sky-constellation-svg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+}
+
+.sky-const-label {
+  font-size: 10.5px;
+  color: var(--gold-soft);
+  letter-spacing: 0.8px;
+  margin-top: 4px;
+}
+
+.sky-poetic {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  line-height: 1.48;
+  color: #e2e8f0;
+  margin-bottom: 14px;
+}
+
+.sky-highlights {
+  display: grid;
+  gap: 8px;
+}
+
+.sky-highlight-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(231, 194, 120, 0.07);
+  border: 1px solid rgba(231, 194, 120, 0.2);
+  font-size: 11px;
+}
+
+.sky-highlight-item strong {
+  color: var(--gold-soft);
+}
+
+.sky-highlight-item span {
+  color: #cbd5e1;
+}
+
+/* ===== 5. LIGHTBOX / ZOOM DE FOTO ===== */
 #photo-lightbox {
   position: fixed;
   inset: 0;
@@ -1257,17 +1796,60 @@ canvas#scene.hover-interactive {
   text-align: center;
 }
 
-/* ===== RESPONSIVIDADE (TABLET E CELULAR) ===== */
+/* ===== RESPONSIVIDADE + VIRADA DE PÁGINA 3D NO CELULAR ===== */
+@keyframes mobileTurnOutNext {
+  0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+  100% { transform: perspective(1200px) rotateY(-68deg); opacity: 0.12; }
+}
+
+@keyframes mobileTurnInNext {
+  0% { transform: perspective(1200px) rotateY(56deg); opacity: 0.2; }
+  100% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+}
+
+@keyframes mobileTurnOutPrev {
+  0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+  100% { transform: perspective(1200px) rotateY(68deg); opacity: 0.12; }
+}
+
+@keyframes mobileTurnInPrev {
+  0% { transform: perspective(1200px) rotateY(-56deg); opacity: 0.2; }
+  100% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+}
+
 @media (max-width: 760px) {
   .book-shell {
     grid-template-columns: 1fr;
     height: auto;
     max-height: 72vh;
     overflow-y: auto;
+    overflow-x: hidden;
     background: linear-gradient(180deg, #f6efe2 0%, #f4ead8 100%);
+    transform-origin: left center;
+  }
+
+  .book-shell.mobile-turn-out-next {
+    transform-origin: left center;
+    animation: mobileTurnOutNext 0.24s ease-in forwards;
+  }
+
+  .book-shell.mobile-turn-in-next {
+    transform-origin: right center;
+    animation: mobileTurnInNext 0.28s ease-out forwards;
+  }
+
+  .book-shell.mobile-turn-out-prev {
+    transform-origin: right center;
+    animation: mobileTurnOutPrev 0.24s ease-in forwards;
+  }
+
+  .book-shell.mobile-turn-in-prev {
+    transform-origin: left center;
+    animation: mobileTurnInPrev 0.28s ease-out forwards;
   }
 
   .book-shell::before,
+  .book-turn-shadow,
   .flip-sheet,
   .corner-fold {
     display: none;
@@ -1281,6 +1863,11 @@ canvas#scene.hover-interactive {
   .book-page-left {
     border-bottom: 1px dashed rgba(140, 98, 57, 0.35);
     padding-bottom: 14px;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .book-page-right {
+    border-radius: 0 0 8px 8px;
   }
 
   .book-page-left .page-number,
@@ -1300,6 +1887,10 @@ canvas#scene.hover-interactive {
   .book-controls {
     justify-content: center;
     gap: 8px;
+  }
+
+  .sky-visual-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1359,7 +1950,8 @@ canvas#scene.hover-interactive {
 @media (prefers-reduced-motion: reduce) {
   .temple-facade.shake,
   .flip-sheet.anim-next,
-  .flip-sheet.anim-prev {
+  .flip-sheet.anim-prev,
+  .sand-stream {
     animation: none;
   }
 }

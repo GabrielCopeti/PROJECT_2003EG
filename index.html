@@ -26,8 +26,11 @@
   <!-- Cena 3D Canvas -->
   <canvas id="scene" aria-label="Escultura 3D interativa do templo grego e coração de dois anos"></canvas>
 
+  <!-- Camada de pétalas e faíscas douradas celebratórias -->
+  <canvas id="petals-layer" aria-hidden="true"></canvas>
+
   <!-- Áudio opcional (configurável em js/memories.js) -->
-  <audio id="bg-music" loop preload="none"></audio>
+  <audio id="bg-music" loop preload="none" crossorigin="anonymous"></audio>
 
   <!-- ===== 1. TELA DE LOGIN (TEMPLO CLÁSSICO) ===== -->
   <section id="login-screen" aria-label="Portão de entrada do templo">
@@ -93,7 +96,7 @@
                   type="button"
                   id="toggle-pass"
                   class="toggle-pass-btn"
-                  aria-label="Mostrar ou ocultar senha"
+                  aria-label="Mostrar senha"
                   title="Mostrar senha"
                 >
                   <svg id="eye-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -136,6 +139,7 @@
       <nav class="hud-actions" aria-label="Ações principais">
         <button type="button" class="pill-btn" id="replay-btn">Rever Atos</button>
         <button type="button" class="pill-btn pill-btn-accent" id="open-book-btn">Abrir Livro</button>
+        <button type="button" class="pill-btn" id="sky-btn">✦ Céu 20.03</button>
         <button type="button" class="pill-btn" id="sound-btn" aria-pressed="true">Som: Ligado</button>
         <button type="button" class="pill-btn" id="lock-btn">Bloquear</button>
       </nav>
@@ -155,17 +159,26 @@
     </div>
   </header>
 
-  <!-- ===== 3. LIVRO / CÓDICE INTERATIVO (7 FOLHAS) ===== -->
+  <!-- ===== 3. LIVRO / CÓDICE INTERATIVO (8 FOLHAS COM VIRADA 3D REAL) ===== -->
   <div id="book-modal" role="dialog" aria-modal="true" aria-label="Códice interativo de dois anos" aria-hidden="true">
     <div class="book-wrapper" id="book-wrapper">
       <div class="book-shell" id="book-shell">
         <div class="book-page book-page-left" id="page-left"></div>
         <div class="book-page book-page-right" id="page-right"></div>
 
-        <!-- Folha 3D animada para virada realista -->
+        <!-- Sombra dinâmica projetada sob a folha virando -->
+        <div class="book-turn-shadow" id="book-turn-shadow" aria-hidden="true"></div>
+
+        <!-- Folha 3D real com conteúdo vivo na frente e no verso -->
         <div class="flip-sheet" id="flip-sheet" aria-hidden="true">
-          <div class="flip-face flip-front"></div>
-          <div class="flip-face flip-back"></div>
+          <div class="flip-face flip-front">
+            <div class="flip-page-content" id="flip-front-content"></div>
+            <div class="flip-page-sheen"></div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="flip-page-content" id="flip-back-content"></div>
+            <div class="flip-page-sheen"></div>
+          </div>
         </div>
 
         <button type="button" class="corner-fold corner-fold-left" id="corner-prev" title="Página Anterior" aria-label="Página Anterior"></button>
@@ -175,7 +188,7 @@
       <div class="book-controls">
         <button type="button" class="book-nav-btn" id="prev-page">← Anterior</button>
         <div class="book-center-status">
-          <span class="book-indicator" id="page-indicator">Folha 1 / 7</span>
+          <span class="book-indicator" id="page-indicator">Folha 1 / 8</span>
           <div class="book-dots" id="book-dots" aria-label="Navegação por folha"></div>
         </div>
         <div class="book-right-actions">
@@ -186,7 +199,74 @@
     </div>
   </div>
 
-  <!-- ===== 4. LIGHTBOX / ZOOM DE FOTOS ===== -->
+  <!-- ===== 4. MODAL "CÉU DE 20.03" (CONSTELAÇÃO & LUA) ===== -->
+  <div id="sky-modal" role="dialog" aria-modal="true" aria-label="O Céu de 20 de Março" aria-hidden="true">
+    <div class="sky-card">
+      <button type="button" class="sky-close" id="sky-close" aria-label="Fechar janela do céu">✕</button>
+      <div class="sky-kicker" id="sky-badge">Efemérides Celestes • 20 de Março</div>
+      <h2 class="sky-title" id="sky-title">O Céu da Nossa Noite</h2>
+
+      <div class="sky-visual-grid">
+        <!-- Lua ilustrada em SVG -->
+        <div class="sky-moon-panel">
+          <svg viewBox="0 0 140 140" class="sky-moon-svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(245, 223, 176, 0.35)" />
+                <stop offset="100%" stop-color="rgba(245, 223, 176, 0)" />
+              </radialGradient>
+              <radialGradient id="moonLit" cx="38%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#fff9eb" />
+                <stop offset="65%" stop-color="#ebd5a7" />
+                <stop offset="100%" stop-color="#b89860" />
+              </radialGradient>
+            </defs>
+            <circle cx="70" cy="70" r="64" fill="url(#moonGlow)" />
+            <circle cx="70" cy="70" r="40" fill="#0d1328" stroke="rgba(231,194,120,0.45)" stroke-width="1.2" />
+            <!-- Face iluminada gibosa (~72%) -->
+            <path d="M70 30 A40 40 0 1 0 70 110 A20 40 0 1 0 70 30 Z" fill="url(#moonLit)" />
+            <circle cx="56" cy="56" r="5" fill="rgba(140,108,62,0.18)" />
+            <circle cx="62" cy="82" r="7" fill="rgba(140,108,62,0.15)" />
+            <circle cx="48" cy="73" r="3.5" fill="rgba(140,108,62,0.2)" />
+          </svg>
+          <div class="sky-moon-name" id="sky-moon-name">Equinócio &amp; Lua Gibosa</div>
+          <div class="sky-moon-sub" id="sky-moon-sub">72% iluminada</div>
+        </div>
+
+        <!-- Mapa de constelação G ♥ E -->
+        <div class="sky-constellation-panel">
+          <svg viewBox="0 0 240 140" class="sky-constellation-svg" aria-hidden="true">
+            <!-- Linhas douradas da constelação em forma de coração/coroa -->
+            <g stroke="rgba(231,194,120,0.48)" stroke-width="1.1" stroke-dasharray="3 3" fill="none">
+              <polyline points="120,114 72,82 58,48 86,30 120,50 154,30 182,48 168,82 120,114" />
+              <line x1="30" y1="24" x2="58" y2="48" />
+              <line x1="182" y1="48" x2="212" y2="26" />
+            </g>
+            <!-- Estrelas principais -->
+            <g fill="#fff6e0">
+              <circle cx="120" cy="114" r="3.4" fill="#fb7185" />
+              <circle cx="72" cy="82" r="2.5" />
+              <circle cx="58" cy="48" r="3.0" fill="#f5dfb0" />
+              <circle cx="86" cy="30" r="2.6" />
+              <circle cx="120" cy="50" r="3.2" fill="#e7c278" />
+              <circle cx="154" cy="30" r="2.6" />
+              <circle cx="182" cy="48" r="3.0" fill="#f5dfb0" />
+              <circle cx="168" cy="82" r="2.5" />
+              <circle cx="30" cy="24" r="1.8" opacity="0.7" />
+              <circle cx="212" cy="26" r="1.8" opacity="0.7" />
+            </g>
+            <text x="120" y="76" text-anchor="middle" fill="#f5dfb0" font-family="Cormorant Garamond, serif" font-size="13" font-style="italic">G ✦ E • 20.03</text>
+          </svg>
+          <div class="sky-const-label" id="sky-const-title">Constelação de Nós Dois</div>
+        </div>
+      </div>
+
+      <p class="sky-poetic" id="sky-poetic"></p>
+      <div class="sky-highlights" id="sky-highlights"></div>
+    </div>
+  </div>
+
+  <!-- ===== 5. LIGHTBOX / ZOOM DE FOTOS ===== -->
   <div id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da foto" aria-hidden="true">
     <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fechar foto ampliada">✕</button>
     <figure class="lightbox-figure">

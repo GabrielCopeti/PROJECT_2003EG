@@ -1,5 +1,5 @@
 // =====================================================================
-// ORQUESTRAÇÃO PRINCIPAL — LOGIN, PORTÕES DO TEMPLO, HUD E EASTER EGGS
+// ORQUESTRAÇÃO PRINCIPAL — LOGIN, HUD, CÉU DE 20.03, PÉTALAS E SEGREDOS
 // =====================================================================
 (() => {
   const CFG = window.Temple2003.CONFIG;
@@ -21,10 +21,55 @@
   const hud = document.getElementById("hud");
   const soundBtn = document.getElementById("sound-btn");
   const easterToast = document.getElementById("easter-toast");
+  const skyModal = document.getElementById("sky-modal");
 
   if (userInput && CFG.recipientLabel) {
     userInput.value = CFG.recipientLabel;
   }
+
+  // Popula dados do modal "Céu de 20.03" a partir de js/memories.js
+  function populateSkyModal() {
+    const sky = CFG.nightSky;
+    if (!sky) return;
+    const badgeEl = document.getElementById("sky-badge");
+    const titleEl = document.getElementById("sky-title");
+    const moonNameEl = document.getElementById("sky-moon-name");
+    const moonSubEl = document.getElementById("sky-moon-sub");
+    const constTitleEl = document.getElementById("sky-const-title");
+    const poeticEl = document.getElementById("sky-poetic");
+    const highlightsEl = document.getElementById("sky-highlights");
+
+    if (badgeEl) badgeEl.textContent = sky.badge;
+    if (titleEl) titleEl.textContent = sky.title;
+    if (moonNameEl) moonNameEl.textContent = sky.moonPhaseName;
+    if (moonSubEl) moonSubEl.textContent = sky.moonIllumination;
+    if (constTitleEl) constTitleEl.textContent = sky.constellationTitle;
+    if (poeticEl) poeticEl.textContent = sky.poeticNote;
+
+    if (highlightsEl && Array.isArray(sky.highlights)) {
+      highlightsEl.innerHTML = sky.highlights
+        .map((h) => `<div class="sky-highlight-item"><strong>${h.label}</strong><span>${h.value}</span></div>`)
+        .join("");
+    }
+  }
+
+  function openSkyModal() {
+    Audio.playSparkleSound();
+    skyModal.classList.add("open");
+    skyModal.setAttribute("aria-hidden", "false");
+    Scene3D.setPaused(true);
+  }
+
+  function closeSkyModal() {
+    if (!skyModal.classList.contains("open")) return;
+    skyModal.classList.remove("open");
+    skyModal.setAttribute("aria-hidden", "true");
+    if (!Book.isOpen()) {
+      Scene3D.setPaused(false);
+    }
+  }
+
+  populateSkyModal();
 
   let easterIdx = 0;
   let toastTimer = null;
@@ -47,7 +92,11 @@
   // Inicializa Livro e Cena 3D
   Book.init({
     onOpen: () => Scene3D.setPaused(true),
-    onClose: () => Scene3D.setPaused(false)
+    onClose: () => {
+      if (!skyModal.classList.contains("open")) {
+        Scene3D.setPaused(false);
+      }
+    }
   });
 
   Scene3D.init({
@@ -78,8 +127,8 @@
 
       Audio.playUnlockChime();
       Audio.start();
+      Scene3D.launchPetals(40);
 
-      // Anima os portões/colunas abrindo antes de revelar a cena
       loginScreen.classList.add("unlocking");
       setTimeout(() => {
         loginScreen.classList.add("hidden");
@@ -112,7 +161,20 @@
     Book.open();
   });
 
+  document.getElementById("sky-btn").addEventListener("click", openSkyModal);
+  document.getElementById("sky-close").addEventListener("click", closeSkyModal);
+  skyModal.addEventListener("click", (e) => {
+    if (e.target === skyModal) closeSkyModal();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && skyModal.classList.contains("open")) {
+      closeSkyModal();
+    }
+  });
+
   document.getElementById("lock-btn").addEventListener("click", () => {
+    closeSkyModal();
     Book.close();
     Audio.pause();
     Scene3D.stop();

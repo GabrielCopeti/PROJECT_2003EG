@@ -1,18 +1,28 @@
 // =====================================================================
-// TRILHA SONORA (LIRA GREGA WEB AUDIO + SUPORTE A MP3 PERSONALIZADO)
+// TRILHA SONORA (LIRA GREGA WEB AUDIO + MP3 + VOLUME DINÂMICO & BEAT)
 // =====================================================================
 window.Temple2003 = window.Temple2003 || {};
 
 window.Temple2003.Audio = (() => {
   const CFG = window.Temple2003.CONFIG;
 
+  const BASE_SYNTH_GAIN = 0.14;
+  const BOOK_SYNTH_GAIN = 0.065;
+  const BASE_MP3_VOL = 0.40;
+  const BOOK_MP3_VOL = 0.17;
+
   let audioCtx = null;
   let masterGain = null;
+  let analyser = null;
+  let freqData = null;
+  let mediaSourceConnected = false;
+
   let delayNode = null;
   let delayFeedback = null;
   let musicTimer = null;
   let soundOn = true;
   let isPlaying = false;
+  let inBookMode = false;
   let usingCustomFile = false;
 
   // Progressão suave estilo lira clássica (Am9 -> Fmaj7 -> Cmaj7 -> G6)
@@ -24,6 +34,11 @@ window.Temple2003.Audio = (() => {
   ];
   let step = 0;
 
+  function targetSynthGain() {
+    if (!soundOn) return 0.0;
+    return inBookMode ? BOOK_SYNTH_GAIN : BASE_SYNTH_GAIN;
+  }
+
   function ensureContext() {
     if (audioCtx) {
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
@@ -34,7 +49,12 @@ window.Temple2003.Audio = (() => {
 
     audioCtx = new AudioContextClass();
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = soundOn ? 0.14 : 0.0;
+    masterGain.gain.value = targetSynthGain();
+
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.82;
+    freqData = new Uint8Array(analyser.frequencyBinCount);
 
     // Eco suave de templo de mármore
     delayNode = audioCtx.createDelay(1.0);
@@ -46,12 +66,14 @@ window.Temple2003.Audio = (() => {
     wetFilter.type = "lowpass";
     wetFilter.frequency.value = 1800;
 
-    masterGain.connect(audioCtx.destination);
+    masterGain.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
     masterGain.connect(delayNode);
     delayNode.connect(wetFilter);
     wetFilter.connect(delayFeedback);
     delayFeedback.connect(delayNode);
-    wetFilter.connect(audioCtx.destination);
+    wetFilter.connect(analyser);
 
     return audioCtx;
   }
@@ -61,7 +83,6 @@ window.Temple2003.Audio = (() => {
     if (!ctx || !soundOn) return;
     const now = ctx.currentTime;
 
-    // Fundamental quente (triangle) + harmônico suave (sine uma oitava acima)
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -98,6 +119,9 @@ window.Temple2003.Audio = (() => {
   function startSynthLoop() {
     if (musicTimer) return;
     ensureContext();
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(targetSynthGain(), audioCtx.currentTime, 0.12);
+    }
     isPlaying = true;
 
     const tick = () => {
@@ -111,14 +135,37 @@ window.Temple2003.Audio = (() => {
     musicTimer = setInterval(tick, 1180);
   }
 
+  function rampHtmlAudioVolume(bgAudio, targetVol) {
+    if (!bgAudio) return;
+    const startVol = bgAudio.volume;
+    const diff = targetVol - startVol;
+    const steps = 10;
+    let count = 0;
+    const id = setInterval(() => {
+      count++;
+      bgAudio.volume = Math.max(0, Math.min(1, startVol + (diff * count) / steps));
+      if (count >= steps) clearInterval(id);
+    }, 35);
+  }
+
   function start() {
     const bgAudio = document.getElementById("bg-music");
     if (CFG.customAudioSrc && bgAudio) {
       if (!bgAudio.getAttribute("src")) {
         bgAudio.setAttribute("src", CFG.customAudioSrc);
       }
-      bgAudio.volume = 0.38;
+      bgAudio.volume = inBookMode ? BOOK_MP3_VOL : BASE_MP3_VOL;
       bgAudio.muted = !soundOn;
+
+      const ctx = ensureContext();
+      if (ctx && !mediaSourceConnected && window.location.protocol !== "file:") {
+        try {
+          const srcNode = ctx.createMediaElementSource(bgAudio);
+          srcNode.connect(analyser);
+          mediaSourceConnected = true;
+        } catch (_) {}
+      }
+
       bgAudio.play()
         .then(() => {
           usingCustomFile = true;
@@ -148,6 +195,30 @@ window.Temple2003.Audio = (() => {
     }
   }
 
+  // Suaviza o volume durante a leitura do livro e restaura na cena 3D
+  function setBookMode(isBookOpen) {
+    inBookMode = Boolean(isBookOpen);
+    const bgAudio = document.getElementById("bg-music");
+    if (usingCustomFile && bgAudio) {
+      rampHtmlAudioVolume(bgAudio, inBookMode ? BOOK_MP3_VOL : BASE_MP3_VOL);
+    }
+    if (masterGain && audioCtx && isPlaying) {
+      masterGain.gain.setTargetAtTime(targetSynthGain(), audioCtx.currentTime, 0.28);
+    }
+  }
+
+  // Retorna energia normalizada (0..1) da música para pulsar o coração 3D
+  function getAudioEnergy() {
+    if (!soundOn || !isPlaying || !analyser || !freqData) return 0;
+    analyser.getByteFrequencyData(freqData);
+    let sum = 0;
+    const bins = Math.min(20, freqData.length);
+    for (let i = 1; i < bins; i++) {
+      sum += freqData[i];
+    }
+    return Math.min(1, sum / (bins * 145));
+  }
+
   function toggleMute() {
     soundOn = !soundOn;
     const bgAudio = document.getElementById("bg-music");
@@ -155,7 +226,7 @@ window.Temple2003.Audio = (() => {
       bgAudio.muted = !soundOn;
     }
     if (masterGain && audioCtx) {
-      masterGain.gain.setTargetAtTime(soundOn ? 0.14 : 0.0, audioCtx.currentTime, 0.08);
+      masterGain.gain.setTargetAtTime(targetSynthGain(), audioCtx.currentTime, 0.08);
     }
     return soundOn;
   }
@@ -164,19 +235,17 @@ window.Temple2003.Audio = (() => {
     return soundOn;
   }
 
-  // Acorde dourado ao abrir os portões do templo
   function playUnlockChime() {
     if (!soundOn) return;
     ensureContext();
     if (masterGain && audioCtx) {
-      masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.05);
+      masterGain.gain.setTargetAtTime(targetSynthGain(), audioCtx.currentTime, 0.05);
     }
     [261.63, 329.63, 392.00, 523.25, 659.25].forEach((freq, i) => {
       setTimeout(() => playLyreNote(freq, 2.2, 0.2), i * 95);
     });
   }
 
-  // Som cintilante para easter egg e clique no coração
   function playSparkleSound() {
     if (!soundOn) return;
     ensureContext();
@@ -185,13 +254,20 @@ window.Temple2003.Audio = (() => {
     });
   }
 
-  // Efeito realista de página de pergaminho virando
+  function playWaxBreakSound() {
+    if (!soundOn) return;
+    playPageFlipSound();
+    [392.00, 493.88, 587.33, 783.99].forEach((freq, i) => {
+      setTimeout(() => playLyreNote(freq, 2.0, 0.22), 90 + i * 85);
+    });
+  }
+
   function playPageFlipSound() {
     if (!soundOn) return;
     const ctx = ensureContext();
     if (!ctx) return;
 
-    const duration = 0.24;
+    const duration = 0.26;
     const sampleRate = ctx.sampleRate;
     const buffer = ctx.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
     const data = buffer.getChannelData(0);
@@ -203,16 +279,16 @@ window.Temple2003.Audio = (() => {
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
 
-    const filter = ctx.createBiquadFilter();
+    const filter = audioCtx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(900, ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(2200, ctx.currentTime + duration);
+    filter.frequency.setValueAtTime(850, audioCtx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2150, audioCtx.currentTime + duration);
     filter.Q.value = 1.5;
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.001, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.24, ctx.currentTime + 0.045);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.24, audioCtx.currentTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
 
     noise.connect(filter);
     filter.connect(gain);
@@ -223,10 +299,13 @@ window.Temple2003.Audio = (() => {
   return {
     start,
     pause,
+    setBookMode,
+    getAudioEnergy,
     toggleMute,
     isSoundOn,
     playUnlockChime,
     playSparkleSound,
+    playWaxBreakSound,
     playPageFlipSound
   };
 })();

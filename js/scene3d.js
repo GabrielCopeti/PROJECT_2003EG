@@ -1,7 +1,7 @@
 // =====================================================================
-// CENA 3D MONUMENTAL EM 4 ATOS (OTIMIZADA PARA DESKTOP E CELULAR)
-// HiDPI, densidade adaptativa, inércia suave, zoom, pausa automática
-// quando o livro abre, e Easter Egg interativo no brasão/templo.
+// CENA 3D MONUMENTAL EM 4 ATOS + CHUVA DE PÉTALAS E FAÍSCAS DOURADAS
+// HiDPI, densidade adaptativa, pulsação sincronizada com a música,
+// inércia suave, zoom, pausa automática no livro e Easter Egg 20.03.
 // =====================================================================
 window.Temple2003 = window.Temple2003 || {};
 
@@ -12,6 +12,8 @@ window.Temple2003.Scene3D = (() => {
 
   let canvas = null;
   let ctx = null;
+  let petalsCanvas = null;
+  let petalsCtx = null;
   let codeStatusEl = null;
   let progressFillEl = null;
 
@@ -26,6 +28,7 @@ window.Temple2003.Scene3D = (() => {
   const lanterns = [];
   const stars = [];
   const bursts = [];
+  const petals = [];
 
   let sceneStarted = false;
   let paused = false;
@@ -38,6 +41,7 @@ window.Temple2003.Scene3D = (() => {
   let velX = 0;
   let camZ = 7.95;
   let targetCamZ = 7.95;
+  let smoothedEnergy = 0;
 
   let isDragging = false;
   let dragDist = 0;
@@ -62,7 +66,6 @@ window.Temple2003.Scene3D = (() => {
 
     isCompact = window.innerWidth < 640;
 
-    // Estrelas e partículas douradas de fundo
     const starCount = isCompact ? 110 : 185;
     for (let i = 0; i < starCount; i++) {
       stars.push({
@@ -104,7 +107,7 @@ window.Temple2003.Scene3D = (() => {
       });
     }
 
-    // Ato 2: Templo Grego (degraus + 8 colunas estriadas + capitéis + arquitrave)
+    // Ato 2: Templo Grego
     const colPositions = [
       [-2.35, -1.15], [-1.42, -1.78], [1.42, -1.78], [2.35, -1.15],
       [-2.35, 1.15], [-1.42, 1.78], [1.42, 1.78], [2.35, 1.15]
@@ -186,7 +189,7 @@ window.Temple2003.Scene3D = (() => {
       });
     }
 
-    // Ato 3: Coração 3D Monumental (densidade adaptativa para manter 60 FPS no mobile)
+    // Ato 3: Coração 3D Monumental
     const heartWords = CFG.heartWords || ["AMOR", "ELO", "2ANOS", "20/03"];
     let wIdx = 0;
     const heartCenterY = 0.72;
@@ -230,7 +233,6 @@ window.Temple2003.Scene3D = (() => {
       }
     }
 
-    // Núcleo interno brilhante
     const coreCount = isCompact ? 75 : 115;
     for (let i = 0; i < coreCount; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -269,11 +271,17 @@ window.Temple2003.Scene3D = (() => {
     width = window.innerWidth;
     height = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
+
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Em telas estreitas, afasta levemente a câmera para o templo caber inteiro
+    if (petalsCanvas && petalsCtx) {
+      petalsCanvas.width = Math.floor(width * dpr);
+      petalsCanvas.height = Math.floor(height * dpr);
+      petalsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
     if (width < 520 && targetCamZ < 9.2) {
       targetCamZ = 9.4;
       camZ = 9.4;
@@ -297,6 +305,71 @@ window.Temple2003.Scene3D = (() => {
           ? (Math.random() < 0.5 ? "#fff4d2" : "#e7c278")
           : (Math.random() < 0.5 ? "#f5d08a" : "#fb7185")
       });
+    }
+  }
+
+  // Chuva suave de pétalas carmesim e faíscas de ouro sobre a tela
+  function launchPetals(count = 36) {
+    const actual = isCompact ? Math.round(count * 0.7) : count;
+    for (let i = 0; i < actual; i++) {
+      const isPetal = Math.random() < 0.62;
+      petals.push({
+        x: Math.random() * width,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: 1.2 + Math.random() * 1.9,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.05,
+        swayPhase: Math.random() * Math.PI * 2,
+        size: isPetal ? (5.5 + Math.random() * 5.5) : (2.2 + Math.random() * 2.4),
+        isPetal,
+        color: isPetal
+          ? (Math.random() < 0.55 ? "#fb7185" : "#e11d48")
+          : (Math.random() < 0.6 ? "#f5dfb0" : "#e7c278"),
+        life: 1.0
+      });
+    }
+  }
+
+  function renderPetals(t) {
+    if (!petalsCtx) return;
+    petalsCtx.clearRect(0, 0, width, height);
+    if (petals.length === 0) return;
+
+    for (let i = petals.length - 1; i >= 0; i--) {
+      const pt = petals[i];
+      pt.x += pt.vx + Math.sin(t * 1.8 + pt.swayPhase) * 0.65;
+      pt.y += pt.vy;
+      pt.rot += pt.vRot;
+      if (pt.y > height * 0.78) {
+        pt.life -= 0.02;
+      }
+      if (pt.y > height + 30 || pt.life <= 0) {
+        petals.splice(i, 1);
+        continue;
+      }
+
+      petalsCtx.save();
+      petalsCtx.globalAlpha = Math.max(0, pt.life * 0.88);
+      petalsCtx.translate(pt.x, pt.y);
+      petalsCtx.rotate(pt.rot);
+      petalsCtx.fillStyle = pt.color;
+
+      if (pt.isPetal) {
+        // Pétala orgânica desenhada com curvas Bézier
+        const s = pt.size;
+        petalsCtx.beginPath();
+        petalsCtx.moveTo(0, -s);
+        petalsCtx.bezierCurveTo(s * 0.85, -s * 0.5, s * 0.75, s * 0.7, 0, s);
+        petalsCtx.bezierCurveTo(-s * 0.75, s * 0.7, -s * 0.85, -s * 0.5, 0, -s);
+        petalsCtx.fill();
+      } else {
+        // Faísca dourada em estrela
+        petalsCtx.beginPath();
+        petalsCtx.arc(0, 0, pt.size, 0, Math.PI * 2);
+        petalsCtx.fill();
+      }
+      petalsCtx.restore();
     }
   }
 
@@ -345,12 +418,15 @@ window.Temple2003.Scene3D = (() => {
 
   function render(now) {
     rafId = requestAnimationFrame(render);
+    const t = now * 0.001;
+
+    // Pétalas celebratórias continuam animando mesmo com o livro aberto
+    renderPetals(t);
+
     if (paused) return;
 
     ctx.clearRect(0, 0, width, height);
-    const t = now * 0.001;
 
-    // Inércia suave após soltar o arraste + zoom suave
     if (!isDragging) {
       rotY += velY;
       rotX = Math.max(-0.55, Math.min(0.65, rotX + velX));
@@ -359,7 +435,6 @@ window.Temple2003.Scene3D = (() => {
     }
     camZ += (targetCamZ - camZ) * 0.1;
 
-    // Estrelas de fundo (visíveis desde a tela de login)
     for (let i = 0; i < stars.length; i++) {
       const st = stars[i];
       st.y -= st.drift * 0.8;
@@ -376,14 +451,16 @@ window.Temple2003.Scene3D = (() => {
     const elapsed = t - startTime;
     updateStatus(elapsed);
 
+    // Energia sonora para pulsar o coração no ritmo da música
+    const rawEnergy = window.Temple2003.Audio ? window.Temple2003.Audio.getAudioEnergy() : 0;
+    smoothedEnergy += (rawEnergy - smoothedEnergy) * 0.18;
+
     const drawQueue = [];
     const heartCenterY = 0.72;
 
-    // Posição projetada do brasão para clique do Easter Egg
     const sc = project({ x: 0, y: -1.55, z: 0 }, elapsed);
     sealCenterScreen = { x: sc.x, y: sc.y, r: Math.max(54, sc.s * 0.85) };
 
-    // Ato 1: Brasão
     for (let i = 0; i < sealPts.length; i++) {
       const p = sealPts[i];
       if (elapsed < p.birth) continue;
@@ -399,7 +476,6 @@ window.Temple2003.Scene3D = (() => {
       });
     }
 
-    // Ato 2: Templo
     for (let i = 0; i < templePts.length; i++) {
       const p = templePts[i];
       if (elapsed < p.birth) continue;
@@ -416,7 +492,6 @@ window.Temple2003.Scene3D = (() => {
       });
     }
 
-    // Ato 3: Coração
     if (elapsed >= 4.5) {
       const hc = project({ x: 0, y: heartCenterY, z: 0 }, elapsed);
       heartCenterScreen = { x: hc.x, y: hc.y, r: Math.max(105, hc.s * 1.85) };
@@ -426,7 +501,11 @@ window.Temple2003.Scene3D = (() => {
         triggerBurst(heartCenterScreen.x, heartCenterScreen.y, 60);
       }
 
-      const beat = 1 + 0.032 * Math.sin(t * 2.8);
+      // Batimento orgânico somado ao pulso musical
+      const naturalBeat = 0.026 * Math.sin(t * 2.8);
+      const musicPulse = smoothedEnergy * 0.075;
+      const beat = 1 + naturalBeat + musicPulse;
+
       for (let i = 0; i < heartPts.length; i++) {
         const p = heartPts[i];
         if (elapsed < p.birth) continue;
@@ -447,7 +526,6 @@ window.Temple2003.Scene3D = (() => {
       }
     }
 
-    // Ato 4: Lanternas
     if (elapsed >= 7.2) {
       const lk = Math.min(1, (elapsed - 7.2) / 1.2);
       for (let i = 0; i < lanterns.length; i++) {
@@ -471,7 +549,6 @@ window.Temple2003.Scene3D = (() => {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    // Renderização otimizada: evita re-parsear ctx.font e evita shadowBlur pesado por partícula
     let lastSize = -1;
     let lastColor = "";
     for (let i = 0; i < drawQueue.length; i++) {
@@ -485,8 +562,7 @@ window.Temple2003.Scene3D = (() => {
         lastColor = d.color;
       }
       if (d.glow) {
-        // Halo luminoso leve (muito mais rápido que ctx.shadowBlur em mobile)
-        ctx.globalAlpha = d.alpha * 0.26;
+        ctx.globalAlpha = d.alpha * (0.25 + smoothedEnergy * 0.18);
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.size * 0.62, 0, Math.PI * 2);
         ctx.fill();
@@ -496,7 +572,6 @@ window.Temple2003.Scene3D = (() => {
     }
     ctx.globalAlpha = 1;
 
-    // Bursts de partículas
     if (bursts.length > 0) {
       ctx.font = `700 14px "JetBrains Mono", monospace`;
       for (let i = bursts.length - 1; i >= 0; i--) {
@@ -523,6 +598,14 @@ window.Temple2003.Scene3D = (() => {
     lastStatusPhase = -1;
     sceneStarted = true;
     paused = false;
+  }
+
+  function stop() {
+    sceneStarted = false;
+    paused = false;
+    shockwaveDone = false;
+    lastStatusPhase = -1;
+    bursts.length = 0;
   }
 
   function setPaused(value) {
@@ -586,7 +669,6 @@ window.Temple2003.Scene3D = (() => {
       }
     });
 
-    // Zoom suave com roda do mouse no desktop
     canvas.addEventListener("wheel", (e) => {
       if (!sceneStarted || paused) return;
       e.preventDefault();
@@ -597,6 +679,8 @@ window.Temple2003.Scene3D = (() => {
   function init({ onHeartClick, onEasterEgg }) {
     canvas = document.getElementById("scene");
     ctx = canvas.getContext("2d");
+    petalsCanvas = document.getElementById("petals-layer");
+    petalsCtx = petalsCanvas ? petalsCanvas.getContext("2d") : null;
     codeStatusEl = document.getElementById("code-status");
     progressFillEl = document.getElementById("progress-fill");
     onHeartClickCb = onHeartClick;
@@ -623,19 +707,12 @@ window.Temple2003.Scene3D = (() => {
     }
   }
 
-  function stop() {
-    sceneStarted = false;
-    paused = false;
-    shockwaveDone = false;
-    lastStatusPhase = -1;
-    bursts.length = 0;
-  }
-
   return {
     init,
     replay,
     stop,
     setPaused,
-    triggerBurst
+    triggerBurst,
+    launchPetals
   };
 })();
